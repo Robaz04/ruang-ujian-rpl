@@ -14,6 +14,7 @@ uniform vec2 u_resolution;
 uniform float u_time;
 uniform float u_spacing;
 uniform float u_radius;
+uniform vec3 u_dot_color;
 out vec4 outColor;
 
 float hash(vec2 p) {
@@ -39,7 +40,7 @@ void main() {
 
   float alpha = dotMask * pulse * (0.25 + seed * 0.45) * vignette;
   // Premultiply so transparent pixels carry no color (avoids gray flood).
-  outColor = vec4(vec3(0.92) * alpha, alpha);
+  outColor = vec4(u_dot_color * alpha, alpha);
 }`;
 
 function compileShader(
@@ -107,9 +108,17 @@ export function LoginWebGLBackground() {
     const timeLocation = gl.getUniformLocation(program, "u_time");
     const spacingLocation = gl.getUniformLocation(program, "u_spacing");
     const radiusLocation = gl.getUniformLocation(program, "u_radius");
+    const dotColorLocation = gl.getUniformLocation(program, "u_dot_color");
     const start = performance.now();
     let frame = 0;
     let previousFrame = 0;
+    let isDark = document.querySelector(".app-shell")?.getAttribute("data-theme") !== "light";
+
+    const themeObserver = new MutationObserver(() => {
+      isDark = document.querySelector(".app-shell")?.getAttribute("data-theme") !== "light";
+    });
+    const themeRoot = document.querySelector(".app-shell");
+    if (themeRoot) themeObserver.observe(themeRoot, { attributes: true, attributeFilter: ["data-theme"] });
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -134,6 +143,7 @@ export function LoginWebGLBackground() {
       gl.uniform1f(timeLocation, (now - start) / 1000);
       gl.uniform1f(spacingLocation, 18);
       gl.uniform1f(radiusLocation, 3);
+      gl.uniform3f(dotColorLocation, isDark ? 0.92 : 0.12, isDark ? 0.92 : 0.12, isDark ? 0.92 : 0.12);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -145,6 +155,7 @@ export function LoginWebGLBackground() {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      themeObserver.disconnect();
       gl.detachShader(program, vertexShader);
       gl.detachShader(program, fragmentShader);
       gl.deleteProgram(program);

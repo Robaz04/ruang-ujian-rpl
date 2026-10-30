@@ -14,7 +14,7 @@ export function StudentLoginScreen() {
         <StudentLoginForm />
         <p className="login-panel__footer">Gunakan NPM sebagai username dan password.</p>
       </section>
-      <footer className="login-screen__footer">Ruang Ujian RPL <span aria-hidden="true">·</span> Ujian yang tertib dan terfokus</footer>
+      <footer className="login-screen__footer">Praktikum Software Engineering 2026</footer>
     </main>
   );
 }

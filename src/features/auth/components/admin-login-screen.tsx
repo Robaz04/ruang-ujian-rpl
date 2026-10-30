@@ -13,7 +13,7 @@ export function AdminLoginScreen() {
         </header>
         <AdminLoginForm />
       </section>
-      <footer className="login-screen__footer">Ruang Ujian RPL <span aria-hidden="true">·</span> Ujian yang tertib dan terfokus</footer>
+      <footer className="login-screen__footer">Praktikum Software Engineering 2026</footer>
     </main>
   );
 }
