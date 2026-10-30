@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 
@@ -12,6 +12,8 @@ const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 uniform vec2 u_resolution;
 uniform float u_time;
+uniform float u_spacing;
+uniform float u_radius;
 out vec4 outColor;
 
 float hash(vec2 p) {
@@ -21,16 +23,23 @@ float hash(vec2 p) {
 
 void main() {
   vec2 pixel = gl_FragCoord.xy;
-  vec2 cell = floor(pixel / 22.0);
-  vec2 local = mod(pixel, 22.0);
-  float dotMask = 1.0 - step(2.1, max(local.x, local.y));
+  vec2 cell = floor(pixel / u_spacing);
+  vec2 local = mod(pixel, u_spacing);
+
   float seed = hash(cell);
-  float phase = floor(u_time * 2.0 + seed * 5.0);
-  float shimmer = step(0.48, hash(cell + phase));
+  vec2 center = vec2(0.5) * u_spacing;
+  // Chebyshev distance -> square dots centered in each cell.
+  vec2 delta = abs(local - center);
+  float dist = max(delta.x, delta.y);
+
+  float dotMask = 1.0 - smoothstep(u_radius - 1.0, u_radius + 1.0, dist);
+  float pulse = 0.62 + 0.38 * sin(u_time * (0.6 + seed * 1.2) + seed * 6.2831);
   float distanceFromCenter = distance(pixel / u_resolution, vec2(0.5, 0.5));
   float vignette = 1.0 - smoothstep(0.12, 0.72, distanceFromCenter);
-  float alpha = dotMask * shimmer * (0.13 + seed * 0.3) * vignette;
-  outColor = vec4(vec3(0.92), alpha);
+
+  float alpha = dotMask * pulse * (0.25 + seed * 0.45) * vignette;
+  // Premultiply so transparent pixels carry no color (avoids gray flood).
+  outColor = vec4(vec3(0.92) * alpha, alpha);
 }`;
 
 function compileShader(
@@ -59,7 +68,11 @@ export function LoginWebGLBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl2", { alpha: true, antialias: false });
+    const gl = canvas?.getContext("webgl2", {
+      alpha: true,
+      antialias: false,
+      premultipliedAlpha: false,
+    });
     if (!canvas || !gl) return;
 
     const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER, "vertex");
@@ -92,6 +105,8 @@ export function LoginWebGLBackground() {
 
     const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
     const timeLocation = gl.getUniformLocation(program, "u_time");
+    const spacingLocation = gl.getUniformLocation(program, "u_spacing");
+    const radiusLocation = gl.getUniformLocation(program, "u_radius");
     const start = performance.now();
     let frame = 0;
     let previousFrame = 0;
@@ -117,6 +132,8 @@ export function LoginWebGLBackground() {
       gl.useProgram(program);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
       gl.uniform1f(timeLocation, (now - start) / 1000);
+      gl.uniform1f(spacingLocation, 18);
+      gl.uniform1f(radiusLocation, 3);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 

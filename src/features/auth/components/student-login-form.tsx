@@ -8,10 +8,10 @@ type LoginError = "INVALID_CREDENTIALS" | "LOGIN_BLOCKED" | "INTERNAL_ERROR" | "
 type LoginResponse = { ok?: true; error?: LoginError };
 
 const ERROR_COPY: Record<LoginError, string> = {
-  INVALID_CREDENTIALS: "NPM atau password salah. Periksa kembali data Anda.",
+  INVALID_CREDENTIALS: "NPM atau password salah. Periksa kembali data kamu.",
   LOGIN_BLOCKED: "Terlalu banyak percobaan. Silakan tunggu 60 detik sebelum mencoba lagi.",
   INTERNAL_ERROR: "Login belum dapat diproses. Coba lagi beberapa saat.",
-  NETWORK_ERROR: "Koneksi bermasalah. Periksa internet Anda lalu coba lagi.",
+  NETWORK_ERROR: "Koneksi bermasalah. Periksa internet kamu lalu coba lagi.",
 };
 
 export function StudentLoginForm() {
@@ -26,7 +26,7 @@ export function StudentLoginForm() {
     setError(null);
     const parsed = loginMahasiswaSchema.safeParse({ npm, password });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Periksa kembali data login Anda.");
+      setError(parsed.error.issues[0]?.message ?? "Periksa kembali data kamu.");
       return;
     }
 
