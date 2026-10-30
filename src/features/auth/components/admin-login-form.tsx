@@ -1,13 +1,8 @@
-﻿"use client";
+"use client";
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { z } from "zod";
-
-const adminLoginSchema = z.object({
-  username: z.string().trim().min(1, "Username wajib diisi.").max(50),
-  password: z.string().min(1, "Password wajib diisi.").max(200),
-});
+import { loginAdminSchema } from "@/types/login";
 
 type LoginError = "INVALID_CREDENTIALS" | "LOGIN_BLOCKED" | "INTERNAL_ERROR" | "NETWORK_ERROR";
 type LoginResponse = { ok?: true; error?: LoginError };
@@ -30,7 +25,7 @@ export function AdminLoginForm() {
     event.preventDefault();
     setError(null);
 
-    const parsed = adminLoginSchema.safeParse({ username, password });
+    const parsed = loginAdminSchema.safeParse({ username, password });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Periksa kembali data login Anda.");
       return;

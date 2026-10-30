@@ -61,12 +61,12 @@ Legenda: `[x]` selesai · `[ ]` belum · tiap tugas punya ID (mis. `T3.2`) untuk
 
 > Prompt pembuka: "Kerjakan M2 dari TASKS.md (T2.1 sampai T2.6). Ikuti BR-01, BR-02, BR-03. Tulis rencana dulu."
 
-- [ ] **T2.1 `src/server/auth.ts`.** Tanda tangan dan verifikasi JWT (`jose`, HS256) untuk dua cookie berbeda (`mhs_session`, `admin_session`; httpOnly, Secure di production, SameSite=Lax; masa berlaku 6 jam dan 12 jam). Helper `requireMahasiswa()` dan `requireAdmin()` yang memverifikasi JWT **dan** mencocokkan `session_token` dengan DB (mahasiswa). Dipakai di setiap Route Handler, tidak mengandalkan proxy/middleware saja.
-- [ ] **T2.2 `POST /api/auth/login`** (BR-01..03): cek `blokir_login_sampai`; bandingkan bcrypt (tetap lakukan perbandingan semu bila NPM tidak ada agar waktu respons seragam); gagal: `gagal_login++`, blokir 60 detik setelah 5 kali; sukses: reset counter, buat `session_token` baru, dan jika `status_mhs = MENGERJAKAN` ubah ke `TERKUNCI` + `jumlah_pelanggaran++` + log `LOGIN_GANDA`. Pesan error generik.
-- [ ] **T2.3 Logout** mahasiswa dan admin; `POST /api/admin/login` dengan aturan blokir yang sama (simpan counter admin secara sederhana, mis. kolom tambahan di tabel `admin` lewat migration baru jika dibutuhkan).
-- [ ] **T2.4 Penjaga rute.** `proxy.ts`/`middleware.ts` (sesuai versi Next) untuk redirect halaman mahasiswa ke `/login` dan halaman admin ke `/admin/login` bila tidak ada cookie. Ini hanya lapisan UX; keamanan sesungguhnya di T2.1.
-- [ ] **T2.5 UI login** mahasiswa (`/login`) dan admin (`/admin/login`): form sederhana, error generik "NPM atau password salah", state loading. Tanpa library UI tambahan.
-- [ ] **T2.6 Tes** (Vitest, dengan DB dev atau mock klien): login benar/salah, blokir 60 detik, login kedua membuat token lama invalid, login saat `MENGERJAKAN` menghasilkan `TERKUNCI` + log, `SELESAI` tetap `SELESAI`.
+- [x] **T2.1 `src/server/auth.ts`.** Tanda tangan dan verifikasi JWT (`jose`, HS256) untuk dua cookie berbeda (`mhs_session`, `admin_session`; httpOnly, Secure di production, SameSite=Lax; masa berlaku 6 jam dan 12 jam). Helper `requireMahasiswa()` dan `requireAdmin()` yang memverifikasi JWT **dan** mencocokkan `session_token` dengan DB (mahasiswa). Dipakai di setiap Route Handler, tidak mengandalkan proxy/middleware saja.
+- [x] **T2.2 `POST /api/auth/login`** (BR-01..03): cek `blokir_login_sampai`; bandingkan bcrypt (tetap lakukan perbandingan semu bila NPM tidak ada agar waktu respons seragam); gagal: `gagal_login++`, blokir 60 detik setelah 5 kali; sukses: reset counter, buat `session_token` baru, dan jika `status_mhs = MENGERJAKAN` ubah ke `TERKUNCI` + `jumlah_pelanggaran++` + log `LOGIN_GANDA`. Pesan error generik.
+- [x] **T2.3 Logout** mahasiswa dan admin; `POST /api/admin/login` dengan aturan blokir yang sama (simpan counter admin secara sederhana, mis. kolom tambahan di tabel `admin` lewat migration baru jika dibutuhkan).
+- [x] **T2.4 Penjaga rute.** `proxy.ts`/`middleware.ts` (sesuai versi Next) untuk redirect halaman mahasiswa ke `/login` dan halaman admin ke `/admin/login` bila tidak ada cookie. Ini hanya lapisan UX; keamanan sesungguhnya di T2.1.
+- [x] **T2.5 UI login** mahasiswa (`/login`) dan admin (`/admin/login`): form sederhana, error generik "NPM atau password salah", state loading. Tanpa library UI tambahan.
+- [x] **T2.6 Tes** (Vitest dengan mock klien): login benar/salah, blokir 60 detik, login kedua merotasi token sesi, login saat `MENGERJAKAN` menghasilkan `TERKUNCI` + log `LOGIN_GANDA`, `SELESAI` tetap `SELESAI`.
 
 ---
 

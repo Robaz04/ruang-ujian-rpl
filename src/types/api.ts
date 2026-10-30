@@ -1,7 +1,8 @@
 ﻿import { z } from 'zod'
+import { loginAdminSchema, loginMahasiswaSchema } from '@/types/login'
 
-export const loginMahasiswaSchema = z.object({ npm: z.string().min(1).max(50), password: z.string().min(1) })
-export const loginAdminSchema = z.object({ username: z.string().min(1).max(50), password: z.string().min(1) })
+export { loginAdminSchema, loginMahasiswaSchema }
+
 export const autosaveSchema = z.object({ jawaban: z.record(z.string(), z.string()), ditandai: z.array(z.string()) })
 export const bukaUjianSchema = z.object({ kode: z.string().regex(/^\d{6}$/) })
 export const mulaiUjianSchema = z.object({
