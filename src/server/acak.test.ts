@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('server-only', () => ({}))
 import { fisherYates, mulberry32, soalUntuk } from '@/server/acak'
 
 describe('mulberry32', () => {
@@ -53,7 +54,7 @@ describe('soalUntuk', () => {
     expect(semua).not.toMatch(/kunci/i)
     for (const soal of hasil) {
       expect(soal.pilihan).toHaveLength(4)
-      expect(soal.pilihan.map((p) => p.id).sort()).toEqual(['a', 'b', 'c', 'd'])
+      expect(soal.pilihan.map((p) => p.id).sort()).toEqual(['A', 'B', 'C', 'D'])
       expect(soal).not.toHaveProperty('kunci')
     }
   })

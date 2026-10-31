@@ -12,7 +12,8 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "seed:mhs": "tsx --env-file=.env.local scripts/seed-mahasiswa.ts",
     "seed:admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
-    "verify:rls": "tsx --env-file=.env.local scripts/verify-rls.ts"
+    "verify:rls": "tsx --env-file=.env.local scripts/verify-rls.ts",
+    "verify:build": "tsx scripts/cek-bundle.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

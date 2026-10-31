@@ -76,13 +76,13 @@ Legenda: `[x]` selesai · `[ ]` belum · tiap tugas punya ID (mis. `T3.2`) untuk
 >
 > Prompt pembuka: "Kerjakan M3 dari TASKS.md (T3.1 sampai T3.7). Tulis rencana dulu."
 
-- [ ] **T3.1 `finalize.ts` murni.** Fungsi `hitungSkor(jawaban, soal, kunci)` → `{benar, total, skor}` (skor = `round(benar/total*100)`, tanpa pengurangan), `finalizeMahasiswa(npm)` (update kondisional `MENGERJAKAN|TERKUNCI` → `SELESAI`, idempoten), `finalizeAll()` (bulk, hanya status aktif). *Tes:* semua benar=100, semua salah=0, sebagian, jawaban dengan id tidak dikenal diabaikan, pemanggilan ganda tidak mengubah hasil.
-- [ ] **T3.2 Helper konfigurasi** `src/server/ujian.ts`: `getConfig()`, `waktuServer()`, dan `cekDeadline()` yang, bila `BERJALAN` dan sekarang ≥ `waktu_berakhir`, mengubah ke `SELESAI` dengan update kondisional lalu memanggil `finalizeAll()` (BR-09). Fungsi ini dipanggil dari `/api/status`, `/api/admin/monitor`, dan endpoint autosave/submit.
-- [ ] **T3.3 Endpoint admin siklus ujian:** `POST /api/admin/start` (BR-10; tolak jika `BERJALAN`; validasi durasi), `POST /api/admin/extend` (BR-07; hanya `BERJALAN`), `POST /api/admin/stop` (BR-08, memanggil `finalizeAll`). Semua `requireAdmin()` dan validasi zod.
-- [ ] **T3.4 `GET /api/status`** (PRD §9): `{config:{status,waktu_berakhir}, mhs:{nama,status_mhs}, server_now}` + `cekDeadline()`.
-- [ ] **T3.5 Hook jam server** `useServerClock`: hitung `offset = server_now - Date.now()`, resync tiap 60 detik dan saat config berubah, keluarkan `sisaMs`. Tes unit untuk perhitungan.
-- [ ] **T3.6 Waiting room** (`/`): nama mahasiswa, tombol "Mulai Ujian" nonaktif dengan teks "Ujian Belum Dimulai" sampai `BERJALAN`; berlangganan Realtime `config_ujian` dengan polling fallback 5–10 detik. Mahasiswa `SELESAI` melihat pesan "Anda telah melaksanakan ujian ini…" (PRD §14) dan tombol tidak muncul.
-- [ ] **T3.7 Dashboard admin v1** (`/admin/dashboard`): input durasi, tombol Start, Extend (+5, +10, custom), Stop (dialog konfirmasi), countdown memakai `useServerClock`. Tabel mahasiswa menyusul di M6.
+- [x] **T3.1 `finalize.ts` murni.** Fungsi `hitungSkor(jawaban, soal, kunci)` → `{benar, total, skor}` (skor = `round(benar/total*100)`, tanpa pengurangan), `finalizeMahasiswa(npm)` (update kondisional `MENGERJAKAN|TERKUNCI` → `SELESAI`, idempoten), `finalizeAll()` (bulk, hanya status aktif). *Tes:* semua benar=100, semua salah=0, sebagian, jawaban dengan id tidak dikenal diabaikan, pemanggilan ganda tidak mengubah hasil.
+- [x] **T3.2 Helper konfigurasi** `src/server/ujian.ts`: `getConfig()`, `waktuServer()`, dan `cekDeadline()` yang, bila `BERJALAN` dan sekarang ≥ `waktu_berakhir`, mengubah ke `SELESAI` dengan update kondisional lalu memanggil `finalizeAll()` (BR-09). Fungsi ini dipanggil dari `/api/status`, `/api/admin/monitor`, dan endpoint autosave/submit.
+- [x] **T3.3 Endpoint admin siklus ujian:** `POST /api/admin/start` (BR-10; tolak jika `BERJALAN`; validasi durasi), `POST /api/admin/extend` (BR-07; hanya `BERJALAN`), `POST /api/admin/stop` (BR-08, memanggil `finalizeAll`). Semua `requireAdmin()` dan validasi zod.
+- [x] **T3.4 `GET /api/status`** (PRD §9): `{config:{status,waktu_berakhir}, mhs:{nama,status_mhs}, server_now}` + `cekDeadline()`.
+- [x] **T3.5 Hook jam server** `useServerClock`: hitung `offset = server_now - Date.now()`, resync tiap 60 detik dan saat config berubah, keluarkan `sisaMs`. Tes unit untuk perhitungan.
+- [x] **T3.6 Waiting room** (`/`): nama mahasiswa, tombol "Mulai Ujian" nonaktif dengan teks "Ujian Belum Dimulai" sampai `BERJALAN`; berlangganan Realtime `config_ujian` dengan polling fallback 5–10 detik. Mahasiswa `SELESAI` melihat pesan "Anda telah melaksanakan ujian ini…" (PRD §14) dan tombol tidak muncul.
+- [x] **T3.7 Dashboard admin v1** (`/admin/dashboard`): input durasi, tombol Start, Extend (+5, +10, custom), Stop (dialog konfirmasi), countdown memakai `useServerClock`. Tabel mahasiswa menyusul di M6.
 
 ---
 
@@ -90,13 +90,13 @@ Legenda: `[x]` selesai · `[ ]` belum · tiap tugas punya ID (mis. `T3.2`) untuk
 
 > Prompt pembuka: "Kerjakan M4 dari TASKS.md (T4.1 sampai T4.7). Tulis rencana dulu. Ingat invariant: soal tidak boleh bocor ke bundle client."
 
-- [ ] **T4.1 `acak.ts`** (PRD §10): `mulberry32`, `fisherYates`, `soalUntuk(seed)`. *Tes:* seed sama menghasilkan urutan sama, seed beda menghasilkan urutan beda, hasil tidak pernah memuat kunci, semua soal dan opsi tetap lengkap (tidak ada yang hilang atau duplikat).
-- [ ] **T4.2 `POST /api/ujian/mulai`** (BR-04/05): validasi syarat; pertama kali: buat `seed`, `status_mhs = MENGERJAKAN`, `mulai_at`, baris `jawaban_mhs`; resume: kirim ulang soal dengan seed sama + jawaban dan flag tersimpan; `TERKUNCI`: hanya `{status:'TERKUNCI'}` tanpa soal. Header `no-store`. Kode error: `SUDAH_SELESAI`, `BELUM_DIMULAI`, `WAKTU_HABIS`. Race klik ganda aman (update kondisional pada `seed is null`).
-- [ ] **T4.3 `PUT /api/ujian/autosave`** (BR-15): validasi id soal dan id opsi terhadap `SOAL`; tolak jika status bukan `MENGERJAKAN` atau waktu lewat; ganti seluruh map; ukuran payload dibatasi.
-- [ ] **T4.4 Halaman ujian** (`/ujian`): render soal (opsi ditampilkan sebagai huruf A–D menurut posisi acak, jawaban disimpan dengan **id opsi asli**), Prev/Next, grid nomor (terjawab/kosong/di-flag), tombol Flag, countdown, indikator "Tersimpan/Belum tersimpan". State soal hanya dari respons `/mulai`.
-- [ ] **T4.5 Hook autosave** `useAutosave`: debounce ±20 detik bila ada perubahan, retry dengan backoff saat gagal, flush saat submit; indikator status simpan.
-- [ ] **T4.6 Submit dan halaman akhir:** tombol Submit; jika ada soal kosong tampilkan konfirmasi (teks PRD §14); `POST /api/ujian/submit` (BR-16: grace 30 detik, idempoten, memanggil `finalizeMahasiswa`); redirect ke `/selesai` tanpa menampilkan skor. Auto-submit saat `sisaMs <= 0`.
-- [ ] **T4.7 Tes dan pemeriksaan bundle:** tes API untuk mulai/resume/autosave/submit; skrip `scripts/cek-bundle.ts` yang membangun app dan memastikan teks soal dan string kunci **tidak** ada di `.next/static` (Acceptance PRD §16 nomor 1).
+- [x] **T4.1 `acak.ts`** (PRD §10): `mulberry32`, `fisherYates`, `soalUntuk(seed)`. *Tes:* seed sama menghasilkan urutan sama, seed beda menghasilkan urutan beda, hasil tidak pernah memuat kunci, semua soal dan opsi tetap lengkap (tidak ada yang hilang atau duplikat).
+- [x] **T4.2 `POST /api/ujian/mulai`** (BR-04/05): validasi syarat; pertama kali: buat `seed`, `status_mhs = MENGERJAKAN`, `mulai_at`, baris `jawaban_mhs`; resume: kirim ulang soal dengan seed sama + jawaban dan flag tersimpan; `TERKUNCI`: hanya `{status:'TERKUNCI'}` tanpa soal. Header `no-store`. Kode error: `SUDAH_SELESAI`, `BELUM_DIMULAI`, `WAKTU_HABIS`. Race klik ganda aman (update kondisional pada `seed is null`).
+- [x] **T4.3 `PUT /api/ujian/autosave`** (BR-15): validasi id soal dan id opsi terhadap `SOAL`; tolak jika status bukan `MENGERJAKAN` atau waktu lewat; ganti seluruh map; ukuran payload dibatasi.
+- [x] **T4.4 Halaman ujian** (`/ujian`): render soal (opsi ditampilkan sebagai huruf A–D menurut posisi acak, jawaban disimpan dengan **id opsi asli**), Prev/Next, grid nomor (terjawab/kosong/di-flag), tombol Flag, countdown, indikator "Tersimpan/Belum tersimpan". State soal hanya dari respons `/mulai`.
+- [x] **T4.5 Hook autosave** `useAutosave`: debounce ±20 detik bila ada perubahan, retry dengan backoff saat gagal, flush saat submit; indikator status simpan.
+- [x] **T4.6 Submit dan halaman akhir:** tombol Submit; jika ada soal kosong tampilkan konfirmasi (teks PRD §14); `POST /api/ujian/submit` (BR-16: grace 30 detik, idempoten, memanggil `finalizeMahasiswa`); redirect ke `/selesai` tanpa menampilkan skor. Auto-submit saat `sisaMs <= 0`.
+- [x] **T4.7 Tes dan pemeriksaan bundle:** tes API untuk mulai/resume/autosave/submit; skrip `scripts/cek-bundle.ts` yang membangun app dan memastikan teks soal dan string kunci **tidak** ada di `.next/static` (Acceptance PRD §16 nomor 1).
 
 ---
 

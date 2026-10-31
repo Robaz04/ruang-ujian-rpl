@@ -1,12 +1,12 @@
 # DESIGN.md — Sistem Desain Ruang Ujian RPL
 
-> Status: sistem visual v1 disepakati dan siap diterapkan. Nilai palet diperiksa dengan rasio kontras WCAG; perubahan hanya bila pengujian implementasi menemukan kegagalan nyata.
+> Status: arah visual monokrom telah diterapkan pada form login dan theme switch global. Form login adalah acuan visual utama; perluas bahasa visual ini secara konsisten ke layar berikutnya.
 
 ## Tujuan dan karakter
 
 Ruang Ujian RPL adalah alat kerja untuk ujian serentak. Mahasiswa membaca dan menjawab soal dalam waktu lama; pengawas mengendalikan ujian dan memantau sekitar 100 peserta. Antarmuka harus kokoh, jelas dipindai, tenang saat ujian, dan efisien untuk administrasi.
 
-Login mahasiswa menggunakan eksperimen visual dark mode tersendiri: latar hitam dengan titik WebGL monokrom animatif, kartu charcoal, input hitam, dan tombol putih. WebGL hanya dekoratif; bila tidak didukung atau gagal diinisialisasi, latar hitam statis tetap ditampilkan dan form tetap usable. Halaman admin dan aplikasi lainnya mengikuti sistem monokrom terang di bawah.
+Kiblat visual adalah form login mahasiswa/admin: komposisi ringkas, permukaan monokrom, hierarki tipografi jelas, kontrol yang mudah digunakan, dan dekorasi minimal. Seluruh aplikasi mendukung tema dark dan light melalui token yang sama. Tema awal selalu dark; pilihan tema tidak disimpan dan kembali ke dark setelah halaman dimuat ulang. Tombol tema floating berada di kanan atas secara global. Login mahasiswa memakai titik WebGL monokrom sebagai dekorasi; titik menyesuaikan kontras tema, dan CSS menyediakan latar fallback bila WebGL tidak tersedia. WebGL tidak boleh menghalangi login.
 
 Bahasa visual terinspirasi lembar ujian digital: nomor soal, pilihan jawaban, status, penanda, dan waktu membentuk struktur. Hindari tekstur kertas, ornamen, efek glow, visual gamifikasi, dan dekorasi yang tidak membantu tugas.
 
@@ -27,53 +27,48 @@ Bahasa visual terinspirasi lembar ujian digital: nomor soal, pilihan jawaban, st
 
 Tidak ada informasi penting yang hanya dibedakan oleh ukuran kecil atau bobot font. Pada viewport sempit, judul dapat turun satu langkah; isi ujian tidak turun di bawah 16px.
 
-## Palet warna final — Monokrom dingin
+## Palet warna — Monokrom dengan tema dark/light
 
-Tampilan normal menggunakan grayscale. Warna hanya muncul pada status semantik, state grid soal, dan fokus keyboard.
+Tampilan normal menggunakan grayscale. Palet light menjadi basis token; tema dark mengganti token permukaan, teks, batas, dan kontrol secara global. Warna selain grayscale hanya dipakai untuk status semantik dan fokus keyboard, bukan sebagai aksen brand.
 
-| Token | HEX | Penggunaan |
-|---|---|---|
-| `canvas` | `#F5F6F7` | Latar aplikasi |
-| `surface` | `#FFFFFF` | Permukaan formulir, soal, dan kontrol |
-| `surface-muted` | `#ECEEF0` | Area sekunder dan hover netral |
-| `ink` | `#191B1D` | Teks utama dan aksi primer |
-| `ink-muted` | `#555B61` | Teks sekunder |
-| `border` | `#D4D8DC` | Garis pemisah dan batas kontrol |
-| `control-hover` | `#303438` | Hover/pressed tombol primer |
-| `control-soft` | `#E7E9EB` | Latar interaksi sekunder |
-| `success` | `#176B45` | Status berhasil |
-| `success-soft` | `#E7F4EC` | Latar sukses; khusus status |
-| `warning` | `#8A5200` | Peringatan dan waktu kritis |
-| `warning-soft` | `#FFF2D6` | Latar peringatan; khusus status |
-| `danger` | `#B42318` | Error, bahaya, waktu sangat kritis |
-| `danger-soft` | `#FDECEA` | Latar bahaya; khusus status |
-| `focus` | `#245B9E` | Outline fokus keyboard; satu-satunya aksen interaksi |
-| `focus-soft` | `#EAF2FC` | Latar fokus bila diperlukan |
-| `exam-current` | `#E8E2D8` | Latar sel nomor soal aktif; pengecualian grid |
-| `exam-answered` | `#DCEBDD` | Latar sel nomor soal terjawab; pengecualian grid |
-| `exam-flag-mark` | `#553820` | Simbol bendera di sel grid yang di-flag |
+| Token | Light | Dark | Penggunaan |
+|---|---|---|---|
+| `canvas` | `#F5F6F7` | `#090909` | Latar aplikasi |
+| `surface` | `#FFFFFF` | `#141414` | Permukaan formulir, soal, dan kontrol |
+| `surface-muted` | `#ECEEF0` | `#202020` | Area sekunder dan hover netral |
+| `ink` | `#191B1D` | `#F5F5F5` | Teks utama dan aksi primer |
+| `ink-muted` | `#555B61` | `#C7C7C7` | Teks sekunder |
+| `border` | `#D4D8DC` | `#353535` | Garis pemisah dan batas kontrol |
+| `control-hover` | `#303438` | `#E7E9EB` | Hover tombol primer |
+| `control-soft` | `#E7E9EB` | `#292929` | Latar interaksi sekunder |
+| `success` | `#176B45` | — | Status berhasil |
+| `warning` | `#8A5200` | — | Peringatan dan waktu kritis |
+| `danger` | `#B42318` | — | Error, bahaya, waktu sangat kritis |
+| `focus` | `#245B9E` | — | Outline fokus keyboard yang jelas |
+| Status grid ujian | `exam-current`, `exam-answered`, `exam-flag-mark` | Ditentukan saat layar ujian dibangun | Pengecualian semantik terbatas; jangan digunakan sebagai aksen umum |
 
-Kontras `ink` terhadap `canvas` lebih dari 14:1, `ink-muted` terhadap `canvas` lebih dari 6:1, dan teks putih di atas `ink` lebih dari 17:1. Warna status digunakan hanya bersama state yang bersangkutan; pasangan foreground/background status telah divalidasi sekurangnya 5.7:1. Nilai final tetap diperiksa pada render aktual.
+Token status dan fokus harus memiliki pasangan warna yang kontras pada kedua tema, diverifikasi pada implementasi setiap layar. Status selalu disertai label atau bentuk yang dapat dipahami tanpa mengandalkan warna saja.
 
 Aturan semantik:
-- Aksi primer menggunakan `ink` dengan teks putih; tidak ada jade atau warna brand pada tampilan normal.
-- Hover tombol primer menggunakan `control-hover`; hover kontrol netral menggunakan `surface-muted`.
-- Warna hijau sukses, amber warning, dan merah danger hanya muncul pada status semantik.
-- Fokus keyboard memakai outline biru yang jelas; tampil pada `:focus-visible` saja.
-- Cokelat lembut, hijau lembut, dan simbol bendera hanya digunakan pada state grid ujian.
-- Jangan menambahkan label/ikon visual per sel grid selain nomor dan bendera untuk flag. Sediakan nama aksesibel pada tombol grid.
+- Pertahankan monokrom untuk latar, teks, border, dan kontrol normal.
+- Aksi primer memakai `ink` dengan teks yang kontras; hover menggunakan `control-hover`.
+- Hover kontrol netral menggunakan `surface-muted`.
+- Warna sukses, warning, danger, dan fokus hanya muncul pada state yang bersangkutan.
+- Fokus keyboard terlihat pada `:focus-visible`.
+- State soal khusus boleh memakai pembeda semantik yang terdokumentasi; jangan menyebarkannya ke UI umum.
+- Ikon tema berupa SVG monokrom, dengan nama aksesibel untuk aksi toggle.
 
 ## Bentuk, jarak, dan elevasi
 
-- Radius kontrol, tombol, panel fungsional, dan sel grid: **2px**. Panel struktural halaman boleh tanpa radius.
+- Ikuti bentuk yang sudah dipakai form login: kontrol dan tombol ringkas dengan radius sekitar 6px, panel login radius 12px. Gunakan radius lebih kecil pada kontrol utilitarian; jangan memaksakan satu radius ke semua komponen.
 - Skala spacing: **4, 8, 12, 16, 24, 32, 48px**; gunakan kelipatan ini, hindari nilai ad-hoc.
-- Border 1px `border`; hindari shadow dekoratif. Elevasi sangat ringan hanya jika diperlukan untuk membedakan fokus atau overlay.
+- Border tipis menggunakan token `border`; shadow hanya untuk pemisahan permukaan yang benar-benar perlu, bukan dekorasi.
 - Tinggi kontrol interaktif minimum 40px, target utama 44px; grid dapat lebih kecil pada desktop namun tetap memiliki hit area yang memadai.
 - Lebar workspace ujian maksimum 880px; measure teks pertanyaan maksimum 720px.
 
 ## Layout dan perilaku per layar
 
-Ikuti spesifikasi isi dan struktur di `docs/LOGIN_UI.md`. Login mahasiswa saat ini menggunakan varian dark WebGL eksperimen; WebGL dekoratif dan tidak boleh menghalangi login. Login admin mengikuti palet monokrom utama. Semua login menyediakan satu jalur aksi utama, status loading, dan error generik; jangan menambah social login atau sign-up.
+Form login adalah referensi komponen dan suasana visual. Semua login menyediakan satu jalur aksi utama, status loading, dan error generik; jangan menambah social login atau sign-up. Tombol tema global tetap tersedia di kanan atas.
 
 ### Landing/waiting room mahasiswa (`/`)
 
@@ -103,15 +98,15 @@ Overlay terkunci mengambil alih seluruh layar, menyembunyikan soal dari DOM, dan
 - Kolom bypass key selalu disediakan: strip untuk mahasiswa yang tidak `TERKUNCI`; kode dan countdown hanya ditampilkan bagi mahasiswa `TERKUNCI`.
 - Rekap mengutamakan tabel yang dapat dipindai dan tombol Export CSV. Status selalu memakai warna semantic yang sama dengan layar lain.
 
-## Komponen dan state
+### Komponen dan state
 
-- Tombol primer: `ink` dengan teks putih; hover `control-hover`; fokus memakai outline `focus` yang terlihat.
-- Tombol sekunder: `surface` dengan teks `ink` dan border; destructive memakai `danger` dan konfirmasi sesuai tindakan.
-- Input: permukaan putih, teks ink, border standar; state focus memakai outline biru yang jelas; error menggunakan `danger` disertai pesan teks.
+- Tombol primer memakai warna `ink` dengan teks berkontras; hover memakai `control-hover`; fokus memakai outline `focus` yang terlihat.
+- Tombol sekunder memakai `surface` dengan teks `ink` dan border; destructive memakai warna status danger dan konfirmasi sesuai tindakan.
+- Input memakai `canvas` sebagai permukaan, teks `ink`, dan border standar; state focus memakai outline `focus`; error menggunakan status danger disertai pesan teks.
 - Opsi jawaban: satu kelompok pilihan dengan state terpilih yang jelas lewat border/indikator dan latar netral `control-soft`; tidak menyamakan selected dengan correct/success.
-- Status simpan: teks “Tersimpan”/“Belum tersimpan” sesuai PRD, menggunakan `success`/`warning` dan label teks.
+- Status simpan: teks “Tersimpan”/“Belum tersimpan” sesuai PRD, menggunakan warna success/warning dan label teks.
 - Admin status: badge semantic berisi label teks, bukan warna saja.
-- Semua state interaktif menyediakan hover, focus-visible, disabled, loading, dan error yang konsisten. Hormati `prefers-reduced-motion`.
+- Semua state interaktif menyediakan hover, focus-visible, disabled, loading, dan error yang konsisten. Hormati `prefers-reduced-motion`. Transisi tema singkat dan tidak mengganggu.
 
 ## Batasan implementasi
 
