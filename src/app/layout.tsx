@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { ThemeToggle } from "@/features/theme/components/theme-toggle";
+import { AppControls } from "@/features/theme/components/app-controls";
 import { ThemeProvider } from "@/features/theme/theme-provider";
+import { ModalProvider } from "@/features/modal/components/modal-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,8 +21,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id" className={`${geistSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <ThemeToggle />
-          {children}
+          <ModalProvider>
+            <AppControls />
+            {children}
+          </ModalProvider>
         </ThemeProvider>
       </body>
     </html>
