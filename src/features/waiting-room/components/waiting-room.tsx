@@ -21,6 +21,7 @@ export function WaitingRoom() {
   }, [refresh])
 
   const selesai = status?.mhs.status_mhs === 'SELESAI'
+  const terkunci = status?.mhs.status_mhs === 'TERKUNCI'
   const berjalan = status?.config.status === 'BERJALAN'
   return (
     <main className="login-screen">
@@ -32,6 +33,10 @@ export function WaitingRoom() {
         </header>
         {error && <p className="login-form__error" role="status">Status ujian belum dapat dimuat. Sistem mencoba kembali secara otomatis.</p>}
         {!selesai && <p className="waiting-room__state" role="status">{status ? (berjalan ? 'Ujian sedang berlangsung.' : 'Ujian Belum Dimulai') : 'Memuat status ujian…'}</p>}
+        {!selesai && !terkunci && berjalan && (
+          <a className="button button--primary waiting-button" href="/ujian">Mulai Ujian</a>
+        )}
+        {terkunci && !selesai && <p className="waiting-room__state" role="status">Anda meninggalkan halaman ujian. Minta kunci kepada pengawas untuk melanjutkan</p>}
         <p className="login-panel__footer">Status ujian: {status?.config.status ?? 'Belum tersedia'}</p>
       </section>
     </main>
