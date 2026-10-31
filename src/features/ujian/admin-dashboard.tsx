@@ -2,7 +2,23 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import { useModal } from '@/features/modal/components/modal-provider'
-type Monitor = { config: { status: string; waktu_berakhir: string | null; durasi_menit: number }; server_now: string; counts: Record<string, number> }
+import { MonitorTable } from '@/features/admin/components/monitor-table'
+
+interface Mahasiswa {
+  npm: string;
+  nama: string;
+  status: string;
+  pelanggaran: number;
+  kode_bypass?: string;
+  sisa_blokir_detik?: number | null;
+}
+
+type Monitor = { 
+  config: { status: string; waktu_berakhir: string | null }; 
+  server_now: string; 
+  summary: Record<string, number>;
+  mahasiswa: Mahasiswa[];
+}
 export function AdminDashboard() {
   const [monitor, setMonitor] = useState<Monitor | null>(null)
   const [duration, setDuration] = useState(60)
@@ -59,6 +75,19 @@ export function AdminDashboard() {
         <button className="button button--danger" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void stopUjian()} type="button">Hentikan ujian</button>
       </div>
     </section>
-    <section aria-labelledby="counts-title" className="dashboard-counts"><h2 id="counts-title">Jumlah mahasiswa per status</h2><dl>{['BELUM_MULAI', 'MENGERJAKAN', 'TERKUNCI', 'SELESAI'].map((key) => <div key={key}><dt>{key.replace('_', ' ')}</dt><dd>{monitor?.counts[key] ?? '—'}</dd></div>)}</dl></section>
+    <section aria-labelledby="counts-title" className="dashboard-counts">
+      <h2 id="counts-title">Jumlah mahasiswa per status</h2>
+      <dl>
+        {['BELUM_MULAI', 'MENGERJAKAN', 'TERKUNCI', 'SELESAI'].map((key) => (
+          <div key={key}>
+            <dt>{key.replace('_', ' ')}</dt>
+            <dd>{monitor?.summary[key] ?? '—'}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    {monitor && monitor.mahasiswa && (
+      <MonitorTable mahasiswa={monitor.mahasiswa} onRefresh={refresh} />
+    )}
   </main>
 }
