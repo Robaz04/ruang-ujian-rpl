@@ -1,4 +1,4 @@
-﻿import { z } from 'zod'
+import { z } from 'zod'
 import { loginAdminSchema, loginMahasiswaSchema } from '@/types/login'
 
 export { loginAdminSchema, loginMahasiswaSchema }
