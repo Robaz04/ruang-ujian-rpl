@@ -1,0 +1,52 @@
+'use client'
+import { useCallback, useEffect, useState } from 'react'
+import { useServerClock } from '@/features/ujian/use-server-clock'
+type Monitor = { config: { status: string; waktu_berakhir: string | null; durasi_menit: number }; server_now: string; counts: Record<string, number> }
+export function AdminDashboard() {
+  const [monitor, setMonitor] = useState<Monitor | null>(null)
+  const [duration, setDuration] = useState(60)
+  const [custom, setCustom] = useState(5)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const { sisaMs } = useServerClock(monitor ? { server_now: monitor.server_now, waktu_berakhir: monitor.config.waktu_berakhir } : null, true, '/api/admin/monitor', false)
+  const refresh = useCallback(async () => {
+    try {
+      const response = await fetch('/api/admin/monitor', { cache: 'no-store' })
+      if (!response.ok) throw new Error('Gagal memuat status ujian.')
+      setMonitor(await response.json() as Monitor)
+      setError('')
+    } catch { setError('Status ujian belum dapat dimuat. Coba muat ulang.') }
+  }, [])
+  useEffect(() => {
+    const initialLoad = window.setTimeout(() => void refresh(), 0)
+    const id = window.setInterval(refresh, 3000)
+    return () => { window.clearTimeout(initialLoad); window.clearInterval(id) }
+  }, [refresh])
+  async function action(endpoint: string, body?: object) {
+    setBusy(true); setError('')
+    try {
+      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      if (!response.ok) throw new Error('Aksi tidak dapat dilakukan. Periksa status ujian dan coba lagi.')
+      await refresh()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.') }
+    finally { setBusy(false) }
+  }
+  const sisa = sisaMs == null ? '—' : `${Math.floor(sisaMs / 60_000).toString().padStart(2, '0')}:${Math.floor((sisaMs % 60_000) / 1000).toString().padStart(2, '0')}`
+  return <main className="admin-dashboard">
+    <header className="admin-dashboard__header"><div><h1>Dashboard ujian</h1><p>Kontrol siklus ujian Ruang Ujian RPL.</p></div></header>
+    {error && <p className="login-form__error" role="alert">{error}</p>}
+    <section aria-label="Kontrol ujian" className="dashboard-controls">
+      <div className="dashboard-controls__status"><span>Status</span><strong>{monitor?.config.status ?? 'Memuat…'}</strong><span>Sisa waktu</span><strong className="dashboard-time">{sisa}</strong></div>
+      <div className="dashboard-actions">
+        <label htmlFor="exam-duration">Durasi awal (menit)</label><input id="exam-duration" min={1} onChange={(event) => setDuration(Number(event.target.value))} type="number" value={duration} />
+        <button className="button button--primary" disabled={busy || monitor?.config.status === 'BERJALAN' || !Number.isInteger(duration) || duration < 1} onClick={() => void action('/api/admin/start', { durasi_menit: duration })} type="button">Mulai ujian</button>
+        <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void action('/api/admin/extend', { menit: 5 })} type="button">Tambah 5 menit</button>
+        <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void action('/api/admin/extend', { menit: 10 })} type="button">Tambah 10 menit</button>
+        <label htmlFor="extend-minutes">Tambahan (menit)</label><input id="extend-minutes" min={1} onChange={(event) => setCustom(Number(event.target.value))} type="number" value={custom} />
+        <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN' || !Number.isInteger(custom) || custom < 1} onClick={() => void action('/api/admin/extend', { menit: custom })} type="button">Tambah waktu</button>
+        <button className="button button--danger" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => { if (window.confirm('Hentikan ujian dan finalisasi semua mahasiswa aktif?')) void action('/api/admin/stop') }} type="button">Hentikan ujian</button>
+      </div>
+    </section>
+    <section aria-labelledby="counts-title" className="dashboard-counts"><h2 id="counts-title">Jumlah mahasiswa per status</h2><dl>{['BELUM_MULAI', 'MENGERJAKAN', 'TERKUNCI', 'SELESAI'].map((key) => <div key={key}><dt>{key.replace('_', ' ')}</dt><dd>{monitor?.counts[key] ?? '—'}</dd></div>)}</dl></section>
+  </main>
+}
