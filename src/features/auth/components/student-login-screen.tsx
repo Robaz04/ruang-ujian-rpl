@@ -7,7 +7,7 @@ export function StudentLoginScreen() {
       <LoginWebGLBackground />
       <section aria-labelledby="login-title" className="login-panel">
         <header className="login-panel__header">
-          <div aria-hidden="true" className="login-mark">R</div>
+          <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
           <h1 id="login-title">Quiz RPL 2026</h1>
           <p>Masuk untuk melanjutkan ke ruang ujian.</p>
         </header>

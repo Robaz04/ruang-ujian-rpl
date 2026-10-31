@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -14,10 +14,21 @@ const ERROR_COPY: Record<LoginError, string> = {
   NETWORK_ERROR: "Koneksi bermasalah. Periksa internet kamu lalu coba lagi.",
 };
 
+function EyeIcon({ hidden }: { hidden: boolean }) {
+  return (
+    <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
+      {hidden && <path d="m4 4 16 16" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7" />}
+    </svg>
+  );
+}
+
 export function StudentLoginForm() {
   const router = useRouter();
   const [npm, setNpm] = useState("");
   const [password, setPassword] = useState("");
+  const [lihatPassword, setLihatPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -60,7 +71,12 @@ export function StudentLoginForm() {
       </div>
       <div className="login-form__field">
         <label htmlFor="login-password">Password</label>
-        <input autoComplete="current-password" id="login-password" name="password" onChange={(event) => setPassword(event.target.value)} placeholder="Masukkan password" required type="password" value={password} />
+        <div className="login-form__password">
+          <input autoComplete="current-password" id="login-password" name="password" onChange={(event) => setPassword(event.target.value)} placeholder="Masukkan password" required type={lihatPassword ? "text" : "password"} value={password} />
+          <button aria-label={lihatPassword ? "Sembunyikan password" : "Tampilkan password"} aria-pressed={lihatPassword} className="login-form__eye" onClick={() => setLihatPassword((nilai) => !nilai)} type="button">
+            <EyeIcon hidden={lihatPassword} />
+          </button>
+        </div>
       </div>
       <div aria-atomic="true" aria-live="polite" className="login-form__message">
         {error && <p className="login-form__error" role="alert">{error}</p>}
