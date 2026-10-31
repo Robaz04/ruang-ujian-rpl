@@ -22,7 +22,7 @@ export function SelesaiScreen() {
     <main className="login-screen">
       <section className="login-panel" aria-live="polite">
         <header className="login-panel__header">
-          <div aria-hidden="true" className="login-mark">R</div>
+          <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
           <h1>Ujian Selesai</h1>
         </header>
         {selesai

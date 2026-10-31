@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import { useAutosave } from '@/features/ujian/use-autosave'
+import { useModal } from '@/features/modal/components/modal-provider'
 
 type SoalTampil = { id: string; pertanyaan: string; pilihan: { id: string; teks: string }[] }
 type DataMulai = {
@@ -35,6 +36,7 @@ export function UjianScreen() {
   const [errorMuat, setErrorMuat] = useState(false)
   const [pesanWaktuHabis, setPesanWaktuHabis] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const { confirm } = useModal()
 
   const muat = useCallback(async () => {
     setErrorMuat(false)
@@ -104,31 +106,35 @@ export function UjianScreen() {
   const lanjut = useCallback(() => setIndeks((i) => Math.min(i + 1, soal.length - 1)), [soal.length])
   const mundur = useCallback(() => setIndeks((i) => Math.max(i - 1, 0)), [])
 
-  const submitManual = useCallback(() => {
+  const submitManual = useCallback(async () => {
     const belumDijawab = soal.filter((s) => !jawaban[s.id]).length
-    const konfirmasi = belumDijawab > 0
-      ? 'Jawaban belum lengkap, yakin ingin mengakhiri ujian?'
-      : 'Yakin ingin mengakhiri ujian?'
-    if (!window.confirm(konfirmasi)) return
+    const dikonfirmasi = await confirm({
+      title: 'Akhiri ujian?',
+      message: belumDijawab > 0
+        ? `Masih ada ${belumDijawab} soal belum dijawab. Jawaban belum lengkap, yakin ingin mengakhiri ujian?`
+        : 'Semua soal sudah dijawab. Yakin ingin mengakhiri ujian?',
+      confirmLabel: 'Ya, akhiri',
+    })
+    if (!dikonfirmasi) return
     void kirim(false)
-  }, [soal, jawaban, kirim])
+  }, [soal, jawaban, kirim, confirm])
 
   if (fase === 'memuat') {
     return <main className="login-screen"><section className="login-panel" aria-live="polite">
-      <header className="login-panel__header"><div aria-hidden="true" className="login-mark">R</div><h1>Ruang Ujian RPL</h1></header>
+      <header className="login-panel__header"><img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" /><h1>Ruang Ujian RPL</h1></header>
       <p className="waiting-room__state" role="status">Memuat soal ujian…</p>
       {errorMuat && <p className="login-form__error" role="alert">Gagal memuat ujian. <button type="button" className="login-form__help" onClick={() => void muat()}>Coba lagi</button></p>}
     </section></main>
   }
   if (fase === 'terkunci') {
     return <main className="login-screen"><section className="login-panel" aria-live="polite">
-      <header className="login-panel__header"><div aria-hidden="true" className="login-mark">R</div><h1>Ujian Terkunci</h1></header>
+      <header className="login-panel__header"><img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" /><h1>Ujian Terkunci</h1></header>
       <p className="waiting-room__state" role="status">Anda meninggalkan halaman ujian. Minta kunci kepada pengawas untuk melanjutkan</p>
     </section></main>
   }
   if (fase === 'selesai') {
     return <main className="login-screen"><section className="login-panel" aria-live="polite">
-      <header className="login-panel__header"><div aria-hidden="true" className="login-mark">R</div><h1>Ujian Selesai</h1></header>
+      <header className="login-panel__header"><img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" /><h1>Ujian Selesai</h1></header>
       <p className="waiting-room__state" role="status">{pesanWaktuHabis ? 'Waktu ujian telah habis, jawaban Anda disimpan otomatis' : 'Selamat, ujian Anda telah selesai'}</p>
     </section></main>
   }
@@ -139,8 +145,10 @@ export function UjianScreen() {
   return (
     <main className="ujian-screen" onContextMenu={(event) => event.preventDefault()}>
       <header className="ujian-topbar">
-        <div className="ujian-brand">Ruang Ujian RPL</div>
-        <div className="ujian-timer" role="timer" aria-live="off">{sisaTeks}</div>
+        <div className="ujian-topbar__left">
+          <div className="ujian-brand">Ruang Ujian RPL</div>
+          <div className="ujian-timer" role="timer" aria-live="off">{sisaTeks}</div>
+        </div>
         <div className="ujian-save" role="status">
           {saveState === 'menyimpan' && 'Menyimpan…'}
           {saveState === 'tersimpan' && 'Tersimpan'}

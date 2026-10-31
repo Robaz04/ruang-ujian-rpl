@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { useServerClock } from '@/features/ujian/use-server-clock'
+import { useModal } from '@/features/modal/components/modal-provider'
 type Monitor = { config: { status: string; waktu_berakhir: string | null; durasi_menit: number }; server_now: string; counts: Record<string, number> }
 export function AdminDashboard() {
   const [monitor, setMonitor] = useState<Monitor | null>(null)
@@ -9,6 +10,17 @@ export function AdminDashboard() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { sisaMs } = useServerClock(monitor ? { server_now: monitor.server_now, waktu_berakhir: monitor.config.waktu_berakhir } : null, true, '/api/admin/monitor', false)
+  const { confirm } = useModal()
+  async function stopUjian() {
+    const dikonfirmasi = await confirm({
+      title: 'Hentikan ujian?',
+      message: 'Ujian akan dihentikan dan jawaban semua mahasiswa aktif difinalisasi. Tindakan ini tidak dapat dibatalkan.',
+      confirmLabel: 'Ya, hentikan',
+      cancelLabel: 'Batal',
+    })
+    if (!dikonfirmasi) return
+    void action('/api/admin/stop')
+  }
   const refresh = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/monitor', { cache: 'no-store' })
@@ -44,7 +56,7 @@ export function AdminDashboard() {
         <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void action('/api/admin/extend', { menit: 10 })} type="button">Tambah 10 menit</button>
         <label htmlFor="extend-minutes">Tambahan (menit)</label><input id="extend-minutes" min={1} onChange={(event) => setCustom(Number(event.target.value))} type="number" value={custom} />
         <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN' || !Number.isInteger(custom) || custom < 1} onClick={() => void action('/api/admin/extend', { menit: custom })} type="button">Tambah waktu</button>
-        <button className="button button--danger" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => { if (window.confirm('Hentikan ujian dan finalisasi semua mahasiswa aktif?')) void action('/api/admin/stop') }} type="button">Hentikan ujian</button>
+        <button className="button button--danger" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void stopUjian()} type="button">Hentikan ujian</button>
       </div>
     </section>
     <section aria-labelledby="counts-title" className="dashboard-counts"><h2 id="counts-title">Jumlah mahasiswa per status</h2><dl>{['BELUM_MULAI', 'MENGERJAKAN', 'TERKUNCI', 'SELESAI'].map((key) => <div key={key}><dt>{key.replace('_', ' ')}</dt><dd>{monitor?.counts[key] ?? '—'}</dd></div>)}</dl></section>
