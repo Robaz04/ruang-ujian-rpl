@@ -118,11 +118,11 @@ Legenda: `[x]` selesai · `[ ]` belum · tiap tugas punya ID (mis. `T3.2`) untuk
 
 > Prompt pembuka: "Kerjakan M6 dari TASKS.md (T6.1 sampai T6.5). Tulis rencana dulu."
 
-- [ ] **T6.1 `GET /api/admin/monitor`:** config, `server_now`, ringkasan jumlah per status, daftar mahasiswa (npm, nama, status, pelanggaran) plus kunci bypass dan sisa detik **hanya** untuk `TERKUNCI`; memanggil `cekDeadline()`.
-- [ ] **T6.2 Tabel monitor di dashboard:** polling 3 detik, filter status, pencarian NPM/nama, kunci dan hitung mundur per mahasiswa terkunci, badge jumlah pelanggaran.
-- [ ] **T6.3 `POST /api/admin/reset-mahasiswa`** (BR-11): hapus skor, `jumlah_benar`, seed, jawaban, counter, `session_token`; status `BELUM_MULAI`. Dialog konfirmasi di UI, begitu juga untuk Stop.
-- [ ] **T6.4 Rekap nilai:** `GET /api/admin/rekap?format=json|csv` dan halaman `/admin/rekap` (NPM, nama, skor, jumlah benar, pelanggaran, waktu mulai dan selesai) dengan tombol Export CSV. CSV aman dari injeksi formula (awali sel berawalan `= + - @` dengan `'`).
-- [ ] **T6.5 Tes:** monitor tidak membocorkan kunci untuk status selain `TERKUNCI`; reset mengembalikan mahasiswa ke awal dan menginvalidasi sesi lamanya; Start ulang tidak mengubah mahasiswa `SELESAI`; rekap sesuai hitungan manual.
+- [x] **T6.1 `GET /api/admin/monitor`:** config, `server_now`, ringkasan jumlah per status, daftar mahasiswa (npm, nama, status, pelanggaran) plus kunci bypass dan sisa detik **hanya** untuk `TERKUNCI`; memanggil `cekDeadline()`.
+- [x] **T6.2 Tabel monitor di dashboard:** polling 3 detik, filter status, pencarian NPM/nama, kunci dan hitung mundur per mahasiswa terkunci, badge jumlah pelanggaran.
+- [x] **T6.3 `POST /api/admin/reset-mahasiswa`** (BR-11): hapus skor, `jumlah_benar`, seed, jawaban, counter, `session_token`; status `BELUM_MULAI`. Dialog konfirmasi di UI, begitu juga untuk Stop.
+- [x] **T6.4 Rekap nilai:** `GET /api/admin/rekap?format=json|csv` dan halaman `/admin/rekap` (NPM, nama, skor, jumlah benar, pelanggaran, waktu mulai dan selesai) dengan tombol Export CSV. CSV aman dari injeksi formula (awali sel berawalan `= + - @` dengan `'`).
+- [x] **T6.5 Tes:** monitor tidak membocorkan kunci untuk status selain `TERKUNCI`; reset mengembalikan mahasiswa ke awal dan menginvalidasi sesi lamanya; Start ulang tidak mengubah mahasiswa `SELESAI`; rekap sesuai hitungan manual.
 
 ---
 

@@ -7,6 +7,7 @@ import { useModal } from '@/features/modal/components/modal-provider'
 import { useAntiCurang } from '@/features/ujian/hooks/use-anti-curang'
 import { OverlayTerkunci } from './overlay-terkunci'
 import '../styles/anti-curang.css'
+import '../../waiting-room/styles/session-invalid.css'
 
 type SoalTampil = { id: string; pertanyaan: string; pilihan: { id: string; teks: string }[] }
 type DataMulai = {
@@ -42,12 +43,17 @@ export function UjianScreen() {
   const [terkunciLokal, setTerkunciLokal] = useState(false)
   const [errorKunci, setErrorKunci] = useState<string | null>(null)
   const [sisaBlokir, setSisaBlokir] = useState<number | undefined>(undefined)
+  const [sessionInvalid, setSessionInvalid] = useState(false)
   const { confirm } = useModal()
 
   const muat = useCallback(async () => {
     setErrorMuat(false)
     try {
       const response = await fetch('/api/ujian/mulai', { method: 'POST' })
+      if (response.status === 401) {
+        setSessionInvalid(true)
+        return
+      }
       if (!response.ok) throw new Error(String(response.status))
       const data = await response.json() as DataMulai
       if (data.status === 'TERKUNCI') {
@@ -196,6 +202,25 @@ export function UjianScreen() {
     onLock: handleLock,
     onFlush: flush,
   })
+
+  // Render overlay session invalid
+  if (sessionInvalid) {
+    return (
+      <div className="session-invalid-overlay">
+        <div className="session-invalid-overlay__content">
+          <h2>Sesi Tidak Valid</h2>
+          <p>Ada seseorang lain yang masuk menggunakan akun kamu. Kamu akan keluar dari sesi ini.</p>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => { window.location.href = '/login' }}
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (fase === 'memuat') {
     return <main className="login-screen"><section className="login-panel" aria-live="polite">

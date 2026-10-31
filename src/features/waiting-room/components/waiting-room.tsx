@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabaseBrowser } from '@/lib/supabase-browser'
 import { useServerClock } from '@/features/ujian/use-server-clock'
+import '../styles/session-invalid.css'
 
 type Status = {
   config: { status: string; waktu_berakhir: string | null; durasi_menit: number }
@@ -20,9 +21,14 @@ const formatDurasi = (menit: number) => {
 export function WaitingRoom() {
   const [status, setStatus] = useState<Status | null>(null)
   const [error, setError] = useState(false)
+  const [sessionInvalid, setSessionInvalid] = useState(false)
   const refresh = useCallback(async () => {
     try {
       const response = await fetch('/api/status', { cache: 'no-store' })
+      if (response.status === 401) {
+        setSessionInvalid(true)
+        return
+      }
       if (!response.ok) throw new Error('status')
       setStatus(await response.json() as Status)
       setError(false)
@@ -50,6 +56,25 @@ export function WaitingRoom() {
   const sisaTeks = sisaMs == null
     ? null
     : `${Math.floor(sisaMs / 60_000).toString().padStart(2, '0')}:${Math.floor((sisaMs % 60_000) / 1000).toString().padStart(2, '0')}`
+
+  // Overlay logout paksa jika session invalid
+  if (sessionInvalid) {
+    return (
+      <div className="session-invalid-overlay">
+        <div className="session-invalid-overlay__content">
+          <h2>Sesi Tidak Valid</h2>
+          <p>Ada seseorang lain yang masuk menggunakan akun kamu. Kamu akan keluar dari sesi ini.</p>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => { window.location.href = '/login' }}
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="landing">
