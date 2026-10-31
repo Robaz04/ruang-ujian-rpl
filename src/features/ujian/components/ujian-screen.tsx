@@ -4,6 +4,9 @@ import { useRouter } from 'next/navigation'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import { useAutosave } from '@/features/ujian/use-autosave'
 import { useModal } from '@/features/modal/components/modal-provider'
+import { useAntiCurang } from '@/features/ujian/hooks/use-anti-curang'
+import { OverlayTerkunci } from './overlay-terkunci'
+import '../styles/anti-curang.css'
 
 type SoalTampil = { id: string; pertanyaan: string; pilihan: { id: string; teks: string }[] }
 type DataMulai = {
@@ -36,6 +39,9 @@ export function UjianScreen() {
   const [errorMuat, setErrorMuat] = useState(false)
   const [pesanWaktuHabis, setPesanWaktuHabis] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [terkunciLokal, setTerkunciLokal] = useState(false)
+  const [errorKunci, setErrorKunci] = useState<string | null>(null)
+  const [sisaBlokir, setSisaBlokir] = useState<number | undefined>(undefined)
   const { confirm } = useModal()
 
   const muat = useCallback(async () => {
@@ -119,6 +125,78 @@ export function UjianScreen() {
     void kirim(false)
   }, [soal, jawaban, kirim, confirm])
 
+  const handleLock = useCallback(async () => {
+    // Lock UI segera
+    setTerkunciLokal(true)
+    setSoal([]) // Hapus soal dari DOM
+
+    // Flush autosave dan panggil API /kunci
+    try {
+      await flush()
+      await fetch('/api/ujian/kunci', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jawaban }),
+      })
+    } catch (err) {
+      console.error('[UjianScreen] Gagal memanggil /kunci:', err)
+      // Tetap terkunci di UI meskipun API gagal
+    }
+  }, [flush, jawaban])
+
+  const handleUnlock = useCallback(async (kode: string) => {
+    setErrorKunci(null)
+    setSisaBlokir(undefined)
+
+    try {
+      const response = await fetch('/api/ujian/buka', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kode }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        if (data.error === 'BLOKIR') {
+          setErrorKunci(data.message)
+          setSisaBlokir(data.sisaDetik)
+          // Countdown blokir
+          const interval = setInterval(() => {
+            setSisaBlokir((prev) => {
+              if (!prev || prev <= 1) {
+                clearInterval(interval)
+                return undefined
+              }
+              return prev - 1
+            })
+          }, 1000)
+          return
+        }
+        setErrorKunci(data.message || 'Kode salah. Silakan coba lagi.')
+        return
+      }
+
+      // Berhasil: restore soal dan status
+      setSoal(data.soal ?? [])
+      setJawaban(data.jawaban ?? {})
+      setDitandai(data.flagged ?? [])
+      setTerkunciLokal(false)
+      setErrorKunci(null)
+      setSisaBlokir(undefined)
+    } catch (err) {
+      console.error('[UjianScreen] Gagal memanggil /buka:', err)
+      setErrorKunci('Gagal menghubungi server. Coba lagi.')
+    }
+  }, [])
+
+  // Hook anti-curang: trigger lock saat blur/visibility/pagehide
+  useAntiCurang({
+    enabled: fase === 'mengerjakan' && !terkunciLokal,
+    onLock: handleLock,
+    onFlush: flush,
+  })
+
   if (fase === 'memuat') {
     return <main className="login-screen"><section className="login-panel" aria-live="polite">
       <header className="login-panel__header"><img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" /><h1>Ruang Ujian RPL</h1></header>
@@ -142,6 +220,12 @@ export function UjianScreen() {
   const aktif = soal[indeks]
   const sisaTeks = sisaMs === null ? '—:—' : formatSisa(sisaMs)
   const belumDijawab = soal.filter((s) => !jawaban[s.id]).length
+
+  // Render overlay terkunci jika terkunci lokal
+  if (terkunciLokal) {
+    return <OverlayTerkunci onUnlock={handleUnlock} error={errorKunci} sisaDetik={sisaBlokir} />
+  }
+
   return (
     <main className="ujian-screen" onContextMenu={(event) => event.preventDefault()}>
       <header className="ujian-topbar">

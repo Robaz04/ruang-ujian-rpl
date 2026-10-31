@@ -104,13 +104,13 @@ Legenda: `[x]` selesai · `[ ]` belum · tiap tugas punya ID (mis. `T3.2`) untuk
 
 > Prompt pembuka: "Kerjakan M5 dari TASKS.md (T5.1 sampai T5.6). Tulis rencana dulu."
 
-- [ ] **T5.1 `kunci.ts`** (PRD §10): `kodeBypass`, `kodeSaatIni`, `verifikasi` (window sekarang dan sebelumnya, `timingSafeEqual`). *Tes:* kode deterministik per (npm, window), berbeda antar NPM, berubah antar window, diterima di window sebelumnya, ditolak dua window lalu, input panjang/pendek/non-digit ditolak tanpa error.
-- [ ] **T5.2 `POST /api/ujian/kunci`** (BR-12): hanya transisi `MENGERJAKAN` → `TERKUNCI` yang menambah `jumlah_pelanggaran` dan menulis `log_pelanggaran`; request beruntun tidak menghitung ganda; menerima jawaban terakhir (opsional) dan menyimpannya.
-- [ ] **T5.3 `POST /api/ujian/buka`** (BR-13): cek `blokir_kunci_sampai`; verifikasi kode; salah: `gagal_kunci++` + log `KUNCI_SALAH`, blokir 60 detik setelah 5 kali; benar: reset counter, status `MENGERJAKAN`, kirim soal seperti `/mulai`.
-- [ ] **T5.4 Detektor client** `useAntiCurang`: dengarkan `blur`, `visibilitychange` (hidden), `pagehide`; saat terpicu: sembunyikan soal seketika (state lokal), flush autosave, panggil `/kunci`; tangani kegagalan jaringan dengan tetap mengunci secara lokal dan mencoba ulang.
-- [ ] **T5.5 Overlay terkunci:** layar penuh tidak bisa ditutup, input 6 digit, pesan error sesuai PRD §14, tidak ada soal di DOM saat terkunci. Refresh saat terkunci menampilkan overlay yang sama (BR-14).
-- [ ] **T5.6 Deterrent ringan** pada halaman ujian: `user-select: none` untuk soal dan opsi, blok context menu dan shortcut salin. Tanpa library; jangan memengaruhi input kunci.
-- [ ] **T5.7 Tes alur:** pelanggaran → terkunci → refresh tetap terkunci tanpa soal → kunci benar membuka → jawaban lama tetap ada; login ganda saat `MENGERJAKAN` (dari M2) berujung terkunci.
+- [x] **T5.1 `kunci.ts`** (PRD §10): `kodeBypass`, `kodeSaatIni`, `verifikasi` (window sekarang dan sebelumnya, `timingSafeEqual`). *Tes:* kode deterministik per (npm, window), berbeda antar NPM, berubah antar window, diterima di window sebelumnya, ditolak dua window lalu, input panjang/pendek/non-digit ditolak tanpa error.
+- [x] **T5.2 `POST /api/ujian/kunci`** (BR-12): hanya transisi `MENGERJAKAN` → `TERKUNCI` yang menambah `jumlah_pelanggaran` dan menulis `log_pelanggaran`; request beruntun tidak menghitung ganda; menerima jawaban terakhir (opsional) dan menyimpannya.
+- [x] **T5.3 `POST /api/ujian/buka`** (BR-13): cek `blokir_kunci_sampai`; verifikasi kode; salah: `gagal_kunci++` + log `KUNCI_SALAH`, blokir 60 detik setelah 5 kali; benar: reset counter, status `MENGERJAKAN`, kirim soal seperti `/mulai`.
+- [x] **T5.4 Detektor client** `useAntiCurang`: dengarkan `blur`, `visibilitychange` (hidden), `pagehide`; saat terpicu: sembunyikan soal seketika (state lokal), flush autosave, panggil `/kunci`; tangani kegagalan jaringan dengan tetap mengunci secara lokal dan mencoba ulang.
+- [x] **T5.5 Overlay terkunci:** layar penuh tidak bisa ditutup, input 6 digit, pesan error sesuai PRD §14, tidak ada soal di DOM saat terkunci. Refresh saat terkunci menampilkan overlay yang sama (BR-14).
+- [x] **T5.6 Deterrent ringan** pada halaman ujian: `user-select: none` untuk soal dan opsi, blok context menu dan shortcut salin. Tanpa library; jangan memengaruhi input kunci.
+- [x] **T5.7 Tes alur:** pelanggaran → terkunci → refresh tetap terkunci tanpa soal → kunci benar membuka → jawaban lama tetap ada; login ganda saat `MENGERJAKAN` (dari M2) berujung terkunci.
 
 ---
 

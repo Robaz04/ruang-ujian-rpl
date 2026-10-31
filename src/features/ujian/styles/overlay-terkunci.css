@@ -1,0 +1,101 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Overlay Terkunci
+   ───────────────────────────────────────────────────────────────────────────── */
+.overlay-terkunci {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.overlay-terkunci__content {
+  width: min(440px, 100% - 32px);
+  padding: 48px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.32);
+}
+.overlay-terkunci__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 24px;
+  background: var(--control-soft);
+  border-radius: 50%;
+  color: var(--danger);
+}
+.overlay-terkunci__title {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.overlay-terkunci__message {
+  margin: 0 0 32px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.overlay-terkunci__inputs {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.overlay-terkunci__input {
+  width: 52px;
+  height: 64px;
+  padding: 0;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.overlay-terkunci__input:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(36, 91, 158, 0.12);
+}
+.overlay-terkunci__input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.overlay-terkunci__error {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: rgba(180, 35, 24, 0.08);
+  border: 1px solid rgba(180, 35, 24, 0.2);
+  border-radius: 8px;
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 500;
+}
+.overlay-terkunci__blokir {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: rgba(138, 82, 0, 0.08);
+  border: 1px solid rgba(138, 82, 0, 0.2);
+  border-radius: 8px;
+  color: var(--warning);
+  font-size: 14px;
+  font-weight: 500;
+}
+.overlay-terkunci__hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}

@@ -1,0 +1,15 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Anti-Curang Deterrent
+   ───────────────────────────────────────────────────────────────────────────── */
+.ujian-pertanyaan,
+.ujian-opsi__teks {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Block shortcuts copy/paste di ujian screen (kecuali input kunci) */
+.ujian-screen:not(.overlay-terkunci) {
+  /* Context menu sudah diblok di JSX dengan onContextMenu */
+}
