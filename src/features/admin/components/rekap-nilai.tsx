@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { AdminSidebar } from "./admin-sidebar";
 import "../styles/rekap.css";
 
 interface MahasiswaRekap {
@@ -53,31 +54,40 @@ export function RekapNilai() {
   };
 
   return (
-    <main className="rekap-page">
-      <header className="rekap-page__header">
-        <div>
-          <h1>Rekap Nilai</h1>
-          <p>Daftar nilai mahasiswa yang telah menyelesaikan ujian</p>
-        </div>
-        <button
-          type="button"
-          className="button button--primary"
-          onClick={handleExport}
-          disabled={loading || mahasiswa.length === 0}
-        >
-          Export CSV
-        </button>
-      </header>
+    <>
+      <AdminSidebar />
+      <main className="rekap-page">
+        <header className="rekap-page__header">
+          <div>
+            <h1>Rekap Nilai</h1>
+            <p>Daftar nilai mahasiswa yang telah menyelesaikan ujian</p>
+          </div>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={handleExport}
+            disabled={loading || mahasiswa.length === 0}
+          >
+            Export CSV
+          </button>
+        </header>
 
-      {error && (
-        <div className="rekap-page__error" role="alert">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="rekap-page__error" role="alert">
+            {error}
+          </div>
+        )}
 
-      {loading ? (
-        <div className="rekap-page__loading">Memuat data...</div>
-      ) : mahasiswa.length === 0 ? (
+        {loading ? (
+          <div className="rekap-table__wrapper" style={{ padding: "18px" }}>
+            <div style={{ display: "grid", gap: "12px" }}>
+              <div className="skeleton skeleton--text" style={{ height: "40px", width: "100%" }} />
+              <div className="skeleton skeleton--text" style={{ height: "30px", width: "100%" }} />
+              <div className="skeleton skeleton--text" style={{ height: "30px", width: "100%" }} />
+              <div className="skeleton skeleton--text" style={{ height: "30px", width: "100%" }} />
+            </div>
+          </div>
+        ) : mahasiswa.length === 0 ? (
         <div className="rekap-page__empty">
           Belum ada mahasiswa yang menyelesaikan ujian.
         </div>
@@ -121,6 +131,7 @@ export function RekapNilai() {
           </table>
         </div>
       )}
-    </main>
+      </main>
+    </>
   );
 }

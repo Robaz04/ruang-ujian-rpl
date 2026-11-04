@@ -85,7 +85,7 @@ export function StudentLoginForm() {
         {isSubmitting ? <><span aria-hidden="true" className="button__spinner" /> Memeriksa login...</> : "Masuk"}
       </button>
       <a className="login-form__help" href="https://wa.me/6281212341234" rel="noreferrer" target="_blank">
-        Hubungi asisten <span className="sr-only">(membuka WhatsApp di tab baru)</span>
+        Hubungi Asisten <span className="sr-only">(membuka WhatsApp di tab baru)</span>
       </a>
     </form>
   );

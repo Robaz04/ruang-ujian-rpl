@@ -24,25 +24,23 @@ export function MonitorTable({ mahasiswa, onRefresh }: MonitorTableProps) {
   const [countdown, setCountdown] = useState<Record<string, number>>({});
   const { confirm } = useModal();
 
-  // Update countdown setiap detik
+  // Countdown hanya untuk masa blokir key, diturunkan dari nilai server terbaru.
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCountdown((prev) => {
-        const next: Record<string, number> = {};
+    const interval = window.setInterval(() => {
+      setCountdown((current) => {
+        const next = { ...current }
         for (const mhs of mahasiswa) {
-          if (mhs.status === "TERKUNCI" && mhs.sisa_blokir_detik && mhs.sisa_blokir_detik > 0) {
-            const current = prev[mhs.npm] ?? mhs.sisa_blokir_detik;
-            if (current > 1) {
-              next[mhs.npm] = current - 1;
-            }
+          if (mhs.status !== 'TERKUNCI' || !mhs.sisa_blokir_detik || mhs.sisa_blokir_detik <= 0) {
+            delete next[mhs.npm]
+            continue
           }
+          next[mhs.npm] = Math.max(0, (current[mhs.npm] ?? mhs.sisa_blokir_detik) - 1)
         }
-        return next;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [mahasiswa]);
+        return next
+      })
+    }, 1000)
+    return () => window.clearInterval(interval)
+  }, [mahasiswa])
 
   const handleReset = async (npm: string, nama: string) => {
     const dikonfirmasi = await confirm({
@@ -150,9 +148,9 @@ export function MonitorTable({ mahasiswa, onRefresh }: MonitorTableProps) {
                     {mhs.status === "TERKUNCI" && mhs.kode_bypass ? (
                       <div className="monitor-kode">
                         <code className="monitor-kode__value">{mhs.kode_bypass}</code>
-                        {countdown[mhs.npm] && countdown[mhs.npm] > 0 && (
-                          <span className="monitor-kode__countdown">
-                            blokir: {countdown[mhs.npm]}s
+                        {mhs.sisa_blokir_detik != null && mhs.sisa_blokir_detik > 0 && (
+                          <span className="monitor-kode__countdown" aria-label="Sisa waktu pemblokiran kode">
+                            Dapat mencoba lagi dalam {countdown[mhs.npm] ?? mhs.sisa_blokir_detik} detik
                           </span>
                         )}
                       </div>

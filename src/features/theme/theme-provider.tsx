@@ -9,21 +9,28 @@ const STORAGE_KEY = "ruang-ujian-theme";
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
-
-  // Muat pilihan terakhir dari localStorage setelah mount
-  // (default tetap dark bila belum pernah memilih).
-  useEffect(() => {
-    const applySaved = window.setTimeout(() => {
+  const [theme, setTheme] = useState<Theme>(() => {
+    if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "light" || saved === "dark") setTheme(saved);
-    }, 0);
-    return () => window.clearTimeout(applySaved);
-  }, []);
+      if (saved === "light" || saved === "dark") return saved;
+      const htmlTheme = document.documentElement.getAttribute("data-theme");
+      if (htmlTheme === "light" || htmlTheme === "dark") return htmlTheme;
+    }
+    return "dark";
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
 
   const toggleTheme = useCallback(() => {
     const next: Theme = theme === "dark" ? "light" : "dark";
-    window.localStorage.setItem(STORAGE_KEY, next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+      document.documentElement.setAttribute("data-theme", next);
+    } catch {
+      // ignore
+    }
     setTheme(next);
   }, [theme]);
 

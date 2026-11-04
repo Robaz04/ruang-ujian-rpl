@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { supabaseBrowser } from '@/lib/supabase-browser'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import '../styles/session-invalid.css'
@@ -10,7 +11,8 @@ type Status = {
   server_now: string
 }
 
-const formatDurasi = (menit: number) => {
+const formatDurasi = (menit?: number | null) => {
+  if (typeof menit !== 'number' || isNaN(menit) || menit <= 0) return '—'
   const jam = Math.floor(menit / 60)
   const sisaMenit = menit % 60
   if (jam === 0) return `${menit} menit`
@@ -19,6 +21,7 @@ const formatDurasi = (menit: number) => {
 }
 
 export function WaitingRoom() {
+  const router = useRouter()
   const [status, setStatus] = useState<Status | null>(null)
   const [error, setError] = useState(false)
   const [sessionInvalid, setSessionInvalid] = useState(false)
@@ -67,7 +70,7 @@ export function WaitingRoom() {
           <button
             type="button"
             className="button button--primary"
-            onClick={() => { window.location.href = '/login' }}
+            onClick={() => router.push('/login')}
           >
             Keluar
           </button>
@@ -83,23 +86,37 @@ export function WaitingRoom() {
           <p className="landing__eyebrow">Praktikum Software Engineering 2026</p>
           <h1 id="landing-hero-title">
             Selamat datang,
-            {status && <span className="landing__hero-name">{status.mhs.nama}</span>}
+            {status ? (
+              <span className="landing__hero-name">{status.mhs.nama}</span>
+            ) : (
+              <span className="skeleton skeleton--title" style={{ display: 'inline-block', width: '220px', height: '36px', verticalAlign: 'middle', marginLeft: '12px' }} />
+            )}
           </h1>
           <p className="landing__lead">
-            {selesai
-              ? 'Anda telah melaksanakan ujian ini, jika Anda tidak melakukannya, silakan kontak administrator.'
-              : terkunci
-                ? 'Sesi ujian Anda terkunci karena meninggalkan halaman. Minta kunci kepada pengawas untuk melanjutkan.'
-                : 'Baca tata tertib di bawah, lalu masuk ke ruang ujian saat sesi dibuka oleh asisten praktikum.'}
+            {status ? (
+              selesai
+                ? 'Anda telah melaksanakan ujian ini, jika Anda tidak melakukannya, silakan kontak administrator.'
+                : terkunci
+                  ? 'Sesi ujian Anda terkunci karena meninggalkan halaman ujian. Klik tombol di bawah untuk kembali ke ruang ujian dan masukkan kode bypass.'
+                  : 'Baca tata tertib di bawah, lalu masuk ke ruang ujian saat sesi dibuka oleh asisten praktikum.'
+            ) : (
+              'Memuat informasi sesi ujian Anda...'
+            )}
           </p>
           <div className="landing__status-row" aria-live="polite">
-            <span className={`landing__badge landing__badge--${berjalan ? 'jalan' : selesai ? 'selesai' : 'tunggu'}`}>
-              {selesai ? 'Selesai' : terkunci ? 'Terkunci' : berjalan ? 'Sedang Berlangsung' : 'Belum Dimulai'}
-            </span>
-            {berjalan && sisaTeks !== null && (
-              <span className="landing__countdown" role="timer" aria-label={`Sisa waktu ${sisaTeks}`}>
-                Sisa waktu <strong>{sisaTeks}</strong>
-              </span>
+            {status ? (
+              <>
+                <span className={`landing__badge landing__badge--${berjalan ? 'jalan' : selesai ? 'selesai' : 'tunggu'}`}>
+                  {selesai ? 'Selesai' : terkunci ? 'Terkunci' : berjalan ? 'Sedang Berlangsung' : 'Belum Dimulai'}
+                </span>
+                {berjalan && sisaTeks !== null && (
+                  <span className="landing__countdown" role="timer" aria-label={`Sisa waktu ${sisaTeks}`}>
+                    Sisa waktu <strong>{sisaTeks}</strong>
+                  </span>
+                )}
+              </>
+            ) : (
+              <div className="skeleton skeleton--badge" />
             )}
           </div>
           {bisaMulai && (
@@ -108,7 +125,13 @@ export function WaitingRoom() {
               <span aria-hidden="true">→</span>
             </a>
           )}
-          {!selesai && !berjalan && (
+          {terkunci && berjalan && (
+            <a className="button button--primary landing__cta" href="/ujian" style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }}>
+              Masuk Ruang Ujian (Terkunci)
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
+          {status && !selesai && !berjalan && (
             <p className="landing__locked">Ujian akan aktif setelah asisten menekan tombol mulai di dashboard admin.</p>
           )}
           {error && <p className="login-form__error" role="status">Status ujian belum dapat dimuat. Sistem mencoba kembali secara otomatis.</p>}
@@ -118,18 +141,45 @@ export function WaitingRoom() {
           <h2 id="landing-info-title" className="sr-only">Informasi ujian</h2>
           <article className="landing__card">
             <h3>Status Ujian</h3>
-            <p>{status?.config.status === 'BERJALAN' ? 'Sesi ujian sedang berlangsung' : status?.config.status === 'SELESAI' ? 'Sesi ujian telah berakhir' : 'Menunggu sesi dibuka'}</p>
-            <span className="landing__card-meta">Sinkron otomatis dengan server</span>
+            {status ? (
+              <>
+                <p>{status.config.status === 'BERJALAN' ? 'Sesi ujian sedang berlangsung' : status.config.status === 'SELESAI' ? 'Sesi ujian telah berakhir' : 'Menunggu sesi dibuka'}</p>
+                <span className="landing__card-meta">Sinkron otomatis dengan server</span>
+              </>
+            ) : (
+              <>
+                <div className="skeleton skeleton--text" style={{ width: '80%', height: '18px', margin: '14px 0 8px' }} />
+                <div className="skeleton skeleton--text" style={{ width: '50%' }} />
+              </>
+            )}
           </article>
           <article className="landing__card">
             <h3>Durasi</h3>
-            <p>{status ? formatDurasi(status.config.durasi_menit) : 'Memuat…'}</p>
-            <span className="landing__card-meta">Waktu dihitung sejak ujian dimulai</span>
+            {status ? (
+              <>
+                <p>{formatDurasi(status.config.durasi_menit)}</p>
+                <span className="landing__card-meta">Waktu dihitung sejak ujian dimulai</span>
+              </>
+            ) : (
+              <>
+                <div className="skeleton skeleton--text" style={{ width: '60%', height: '18px', margin: '14px 0 8px' }} />
+                <div className="skeleton skeleton--text" style={{ width: '70%' }} />
+              </>
+            )}
           </article>
           <article className="landing__card">
             <h3>Status Anda</h3>
-            <p>{selesai ? 'Sudah mengumpulkan' : terkunci ? 'Terkunci oleh pengawas' : berjalan ? 'Belum mengumpulkan' : 'Belum mulai'}</p>
-            <span className="landing__card-meta">{status ? `Terdaftar sebagai ${status.mhs.nama}` : 'Memuat profil…'}</span>
+            {status ? (
+              <>
+                <p>{selesai ? 'Sudah mengumpulkan' : terkunci ? 'Terkunci oleh pengawas' : berjalan ? 'Belum mengumpulkan' : 'Belum mulai'}</p>
+                <span className="landing__card-meta">{`Terdaftar sebagai ${status.mhs.nama}`}</span>
+              </>
+            ) : (
+              <>
+                <div className="skeleton skeleton--text" style={{ width: '75%', height: '18px', margin: '14px 0 8px' }} />
+                <div className="skeleton skeleton--text" style={{ width: '65%' }} />
+              </>
+            )}
           </article>
         </section>
 

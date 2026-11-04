@@ -16,6 +16,7 @@ export function OverlayTerkunci({
 }: OverlayTerkunciProps) {
   const [kode, setKode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Focus input pertama saat mount
@@ -126,9 +127,27 @@ export function OverlayTerkunci({
           </div>
         )}
 
-        <p className="overlay-terkunci__hint">
-          Hubungi pengawas ujian untuk mendapatkan kode bypass.
-        </p>
+        <div className="overlay-terkunci__actions">
+          <p className="overlay-terkunci__hint">
+            Hubungi pengawas ujian untuk mendapatkan kode bypass.
+          </p>
+          <button
+            type="button"
+            className="overlay-terkunci__btn-help"
+            onClick={() => setShowHelp((prev) => !prev)}
+          >
+            {showHelp ? "Tutup Info Kontak" : "Hubungi Asisten / Pengawas"}
+          </button>
+        </div>
+
+        {showHelp && (
+          <div className="overlay-terkunci__help-box">
+            <h4>Bantuan Pengawas Ujian</h4>
+            <p>1. <strong>Di Ruangan Lab:</strong> Silakan angkat tangan dan panggil asisten/dosen pengawas yang bertugas di ruangan.</p>
+            <p>2. <strong>Bila Ujian Online/Remote:</strong> Hubungi asisten melalui WhatsApp grup praktikum atau sampaikan kendala ke admin lab.</p>
+            <p className="overlay-terkunci__help-note">Pastikan menyebutkan <strong>Nama Lengkap & NPM</strong> saat meminta kode bypass.</p>
+          </div>
+        )}
       </div>
     </div>
   );
