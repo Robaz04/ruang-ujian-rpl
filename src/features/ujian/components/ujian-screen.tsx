@@ -132,23 +132,31 @@ export function UjianScreen() {
   }, [soal, jawaban, kirim, confirm])
 
   const handleLock = useCallback(async () => {
-    // Lock UI segera
+    // Sembunyikan soal seketika sebelum operasi jaringan.
     setTerkunciLokal(true)
-    setSoal([]) // Hapus soal dari DOM
+    setSoal([])
 
-    // Flush autosave dan panggil API /kunci
-    try {
-      await flush()
-      await fetch('/api/ujian/kunci', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jawaban }),
-      })
-    } catch (err) {
-      console.error('[UjianScreen] Gagal memanggil /kunci:', err)
-      // Tetap terkunci di UI meskipun API gagal
+    const body = JSON.stringify(snapshot)
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const response = await fetch('/api/ujian/kunci', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+        })
+        if (response.status === 401) {
+          setSessionInvalid(true)
+          return
+        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return
+      } catch (err) {
+        console.error(`[UjianScreen] Lock request attempt ${attempt + 1} failed:`, err)
+        if (attempt < 2) await new Promise((resolve) => window.setTimeout(resolve, 500 * 2 ** attempt))
+      }
     }
-  }, [flush, jawaban])
+    // Tetap terkunci lokal; minta mahasiswa menghubungi pengawas jika server tidak terjangkau.
+  }, [snapshot])
 
   const handleUnlock = useCallback(async (kode: string) => {
     setErrorKunci(null)
@@ -186,8 +194,9 @@ export function UjianScreen() {
       // Berhasil: restore soal dan status
       setSoal(data.soal ?? [])
       setJawaban(data.jawaban ?? {})
-      setDitandai(data.flagged ?? [])
+      setDitandai(data.flagged ?? data.ditandai ?? [])
       setTerkunciLokal(false)
+      setFase('mengerjakan')
       setErrorKunci(null)
       setSisaBlokir(undefined)
     } catch (err) {
@@ -200,7 +209,6 @@ export function UjianScreen() {
   useAntiCurang({
     enabled: fase === 'mengerjakan' && !terkunciLokal,
     onLock: handleLock,
-    onFlush: flush,
   })
 
   // Render overlay session invalid
@@ -213,7 +221,7 @@ export function UjianScreen() {
           <button
             type="button"
             className="button button--primary"
-            onClick={() => { window.location.href = '/login' }}
+            onClick={() => router.push('/login')}
           >
             Keluar
           </button>
@@ -223,33 +231,47 @@ export function UjianScreen() {
   }
 
   if (fase === 'memuat') {
-    return <main className="login-screen"><section className="login-panel" aria-live="polite">
-      <header className="login-panel__header"><img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" /><h1>Ruang Ujian RPL</h1></header>
-      <p className="waiting-room__state" role="status">Memuat soal ujian…</p>
-      {errorMuat && <p className="login-form__error" role="alert">Gagal memuat ujian. <button type="button" className="login-form__help" onClick={() => void muat()}>Coba lagi</button></p>}
-    </section></main>
+    return (
+      <main className="login-screen">
+        <section className="login-panel" aria-live="polite">
+          <header className="login-panel__header">
+            <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
+            <h1>Ruang Ujian RPL</h1>
+          </header>
+          <div style={{ display: 'grid', gap: '10px', margin: '20px 0' }}>
+            <div className="skeleton skeleton--text" style={{ height: '18px', width: '75%', margin: '0 auto' }} />
+            <div className="skeleton skeleton--text" style={{ height: '14px', width: '50%', margin: '0 auto' }} />
+          </div>
+          <p className="waiting-room__state" role="status">Memuat soal ujian…</p>
+          {errorMuat && (
+            <p className="login-form__error" role="alert" style={{ marginTop: '14px' }}>
+              Gagal memuat ujian. <button type="button" className="login-form__help" onClick={() => void muat()}>Coba lagi</button>
+            </p>
+          )}
+        </section>
+      </main>
+    )
   }
-  if (fase === 'terkunci') {
-    return <main className="login-screen"><section className="login-panel" aria-live="polite">
-      <header className="login-panel__header"><img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" /><h1>Ujian Terkunci</h1></header>
-      <p className="waiting-room__state" role="status">Anda meninggalkan halaman ujian. Minta kunci kepada pengawas untuk melanjutkan</p>
-    </section></main>
+  if (fase === 'terkunci' || terkunciLokal) {
+    return <OverlayTerkunci onUnlock={handleUnlock} error={errorKunci} sisaDetik={sisaBlokir} />
   }
   if (fase === 'selesai') {
-    return <main className="login-screen"><section className="login-panel" aria-live="polite">
-      <header className="login-panel__header"><img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" /><h1>Ujian Selesai</h1></header>
-      <p className="waiting-room__state" role="status">{pesanWaktuHabis ? 'Waktu ujian telah habis, jawaban Anda disimpan otomatis' : 'Selamat, ujian Anda telah selesai'}</p>
-    </section></main>
+    return (
+      <main className="login-screen">
+        <section className="login-panel" aria-live="polite">
+          <header className="login-panel__header">
+            <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
+            <h1>Ujian Selesai</h1>
+          </header>
+          <p className="waiting-room__state" role="status">{pesanWaktuHabis ? 'Waktu ujian telah habis, jawaban Anda disimpan otomatis' : 'Selamat, ujian Anda telah selesai'}</p>
+        </section>
+      </main>
+    )
   }
 
   const aktif = soal[indeks]
   const sisaTeks = sisaMs === null ? '—:—' : formatSisa(sisaMs)
   const belumDijawab = soal.filter((s) => !jawaban[s.id]).length
-
-  // Render overlay terkunci jika terkunci lokal
-  if (terkunciLokal) {
-    return <OverlayTerkunci onUnlock={handleUnlock} error={errorKunci} sisaDetik={sisaBlokir} />
-  }
 
   return (
     <main className="ujian-screen" onContextMenu={(event) => event.preventDefault()}>

@@ -4,71 +4,46 @@ import { useEffect, useRef } from "react";
 
 interface UseAntiCurangOptions {
   enabled: boolean;
-  onLock: () => void;
-  onFlush?: () => void;
+  onLock: () => Promise<void> | void;
 }
 
 /**
  * Hook untuk mendeteksi pelanggaran (blur, visibility hidden, pagehide)
  * dan memanggil callback untuk mengunci ujian.
  */
-export function useAntiCurang({
-  enabled,
-  onLock,
-  onFlush,
-}: UseAntiCurangOptions) {
-  const lockingRef = useRef(false);
+export function useAntiCurang({ enabled, onLock }: UseAntiCurangOptions) {
+  const lockingRef = useRef(false)
+  const onLockRef = useRef(onLock)
+  useEffect(() => { onLockRef.current = onLock }, [onLock])
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return
 
-    const handleViolation = async () => {
-      // Hindari multiple trigger
-      if (lockingRef.current) return;
-      lockingRef.current = true;
+    const handleViolation = () => {
+      if (lockingRef.current) return
+      lockingRef.current = true
+      void Promise.resolve()
+        .then(() => onLockRef.current())
+        .catch((error: unknown) => {
+          console.error('[useAntiCurang] Lock request failed; local lock remains active:', error)
+        })
+        .finally(() => {
+          lockingRef.current = false
+        })
+    }
 
-      try {
-        // Flush autosave jika ada
-        if (onFlush) {
-          await onFlush();
-        }
-
-        // Panggil callback lock (akan memanggil API /kunci)
-        await onLock();
-      } catch (err) {
-        console.error("[useAntiCurang] Error saat mengunci:", err);
-        // Tetap panggil onLock untuk lock UI secara lokal
-        onLock();
-      } finally {
-        lockingRef.current = false;
-      }
-    };
-
-    // Listener blur (window kehilangan focus)
-    const handleBlur = () => {
-      handleViolation();
-    };
-
-    // Listener visibilitychange (tab hidden)
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        handleViolation();
-      }
-    };
+      if (document.visibilityState === 'hidden') handleViolation()
+    }
 
-    // Listener pagehide (navigasi keluar)
-    const handlePageHide = () => {
-      handleViolation();
-    };
-
-    window.addEventListener("blur", handleBlur);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener('blur', handleViolation)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('pagehide', handleViolation)
 
     return () => {
-      window.removeEventListener("blur", handleBlur);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("pagehide", handlePageHide);
-    };
-  }, [enabled, onLock, onFlush]);
+      window.removeEventListener('blur', handleViolation)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('pagehide', handleViolation)
+    }
+  }, [enabled])
 }
