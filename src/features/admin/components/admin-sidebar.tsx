@@ -145,8 +145,7 @@ export function AdminSidebar() {
 
         <div className="admin-sidebar__footer">
           <div className="admin-sidebar__system-status">
-            <span className="admin-sidebar__status-dot" />
-            <span>Praktikum RPL 2026</span>
+            <span>Software Engineering 2026</span>
           </div>
           <button
             type="button"

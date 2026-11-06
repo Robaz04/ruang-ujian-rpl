@@ -32,7 +32,9 @@ export function SelesaiScreen() {
   }, [cek])
 
   const sudahSelesai = status?.mhs.status_mhs === 'SELESAI'
-  const ujianMasihBerjalan = status?.config.status === 'BERJALAN' && !sudahSelesai
+  const pesertaBelumMulai = status?.mhs.status_mhs === 'BELUM_MULAI'
+  const ujianMasihBerjalan = status?.config.status === 'BERJALAN' && !sudahSelesai && !pesertaBelumMulai
+  const ujianBelumBerjalan = status?.config.status !== 'BERJALAN'
 
   if (loading) {
     return (
@@ -54,30 +56,85 @@ export function SelesaiScreen() {
     )
   }
 
-  // Kasus: Ujian masih berjalan (mahasiswa belum selesai atau terkunci)
+  // Peserta yang belum pernah memulai ujian belum dapat melihat status selesai.
+  if (ujianBelumBerjalan && pesertaBelumMulai) {
+    return (
+      <main className="login-screen">
+        <section className="login-panel" aria-live="polite">
+          <header className="login-panel__header">
+            <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
+            <h1 style={{ fontSize: '26px', letterSpacing: '-0.02em' }}> Belum Melaksanakan Ujian</h1>
+          </header>
+          <p className="waiting-room__state" role="status">
+            Kamu belum melaksanakan ujian, silakan ujian terlebih dahulu.
+          </p>
+          <Link
+            href="/"
+            className="button button--primary"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', marginTop: '22px' }}
+          >
+            ← Kembali ke Home
+          </Link>
+        </section>
+      </main>
+    )
+  }
+
+  // Peserta yang belum memulai ujian mendapat arahan masuk ke ruang ujian.
+  if (status?.config.status === 'BERJALAN' && pesertaBelumMulai) {
+    return (
+      <main className="login-screen">
+        <section className="login-panel" aria-live="polite">
+          <header className="login-panel__header">
+            <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
+            <h1 style={{ fontSize: '26px', letterSpacing: '-0.02em' }}>Ujian Sedang Berjalan</h1>
+            {status.mhs.nama && <p style={{ color: 'var(--ink-muted)', marginTop: '4px' }}>Mahasiswa: {status.mhs.nama}</p>}
+          </header>
+
+          <div
+            style={{
+              padding: '16px 18px',
+              borderRadius: '10px',
+              background: 'var(--surface-muted)',
+              border: '1px solid var(--border)',
+              marginBottom: '20px',
+              textAlign: 'center',
+              fontSize: '14px',
+              lineHeight: 1.55,
+              color: 'var(--ink-muted)',
+            }}
+          >
+            Kamu belum melaksanakan ujian, silakan masuk ke ruang ujian dengan menekan tombol di bawah.
+          </div>
+
+          <Link
+            href="/ujian"
+            className="button button--primary"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textDecoration: 'none',
+            }}
+          >
+            Masuk ke Ruang Ujian →
+          </Link>
+
+          <p className="login-panel__footer">
+            Silakan hubungi asisten apabila ada pertanyaan.
+          </p>
+        </section>
+      </main>
+    )
+  }
+
+  // Kasus: Sesi sudah dimulai tetapi belum selesai atau terkunci
   if (ujianMasihBerjalan) {
     return (
       <main className="login-screen">
         <section className="login-panel" aria-live="polite">
           <header className="login-panel__header">
             <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 12px',
-                borderRadius: '999px',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--warning)',
-                background: 'rgba(138, 82, 0, 0.12)',
-                border: '1px solid rgba(138, 82, 0, 0.25)',
-                marginBottom: '12px',
-              }}
-            >
-              ● Ujian Sedang Berjalan
-            </span>
             <h1 style={{ fontSize: '24px', letterSpacing: '-0.02em' }}>Sesi Anda Masih Aktif</h1>
             {status?.mhs.nama && <p style={{ color: 'var(--ink-muted)', marginTop: '4px' }}>Mahasiswa: {status.mhs.nama}</p>}
           </header>
@@ -173,23 +230,6 @@ export function SelesaiScreen() {
       <section className="login-panel" aria-live="polite">
         <header className="login-panel__header">
           <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '4px 12px',
-              borderRadius: '999px',
-              fontSize: '12px',
-              fontWeight: 600,
-              color: 'var(--success)',
-              background: 'rgba(23, 107, 69, 0.1)',
-              border: '1px solid rgba(23, 107, 69, 0.25)',
-              marginBottom: '12px',
-            }}
-          >
-            ✓ Terkumpul & Difinalisasi
-          </span>
           <h1 style={{ fontSize: '26px', letterSpacing: '-0.02em' }}>Ujian Telah Selesai</h1>
           {status?.mhs.nama && <p style={{ color: 'var(--ink-muted)', marginTop: '4px' }}>Terima kasih, <strong>{status.mhs.nama}</strong></p>}
         </header>
@@ -206,9 +246,8 @@ export function SelesaiScreen() {
             color: 'var(--ink)',
           }}
         >
-          <p style={{ margin: '0 0 8px', fontWeight: 600 }}>Status Perekaman Jawaban:</p>
           <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: '13px' }}>
-            Seluruh jawaban yang Anda kirim telah berhasil diamankan di basis data. Nilai akhir akan diproses dan diumumkan oleh tim dosen serta asisten praktikum.
+            Seluruh jawaban yang kamu kirim telah berhasil tersimpan di database. Nilai akan diumumkan oleh asprak.
           </p>
         </div>
 
@@ -223,7 +262,7 @@ export function SelesaiScreen() {
               textDecoration: 'none',
             }}
           >
-            ← Kembali ke Beranda
+            ← &nbsp; Kembali ke Home
           </Link>
         </div>
 

@@ -95,9 +95,9 @@ export function WaitingRoom() {
           <p className="landing__lead">
             {status ? (
               selesai
-                ? 'Anda telah melaksanakan ujian ini, jika Anda tidak melakukannya, silakan kontak administrator.'
+                ? 'Kamu telah melaksanakan ujian ini, jika kamu tidak melakukannya, silakan kontak asisten.'
                 : terkunci
-                  ? 'Sesi ujian Anda terkunci karena meninggalkan halaman ujian. Klik tombol di bawah untuk kembali ke ruang ujian dan masukkan kode bypass.'
+                  ? 'Sesi ujian kamu terkunci karena meninggalkan halaman ujian. Klik tombol di bawah untuk kembali ke ruang ujian dan masukkan kode bypass.'
                   : 'Baca tata tertib di bawah, lalu masuk ke ruang ujian saat sesi dibuka oleh asisten praktikum.'
             ) : (
               'Memuat informasi sesi ujian Anda...'

@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import { useAutosave } from '@/features/ujian/use-autosave'
@@ -18,7 +19,7 @@ type DataMulai = {
   waktu_berakhir?: string | null
   server_now: string
 }
-type Fase = 'memuat' | 'terkunci' | 'mengerjakan' | 'selesai'
+type Fase = 'memuat' | 'terkunci' | 'mengerjakan' | 'selesai' | 'tidak-berjalan'
 
 const HURUF = ['A', 'B', 'C', 'D', 'E', 'F']
 const formatSisa = (ms: number) => {
@@ -44,6 +45,7 @@ export function UjianScreen() {
   const [errorKunci, setErrorKunci] = useState<string | null>(null)
   const [sisaBlokir, setSisaBlokir] = useState<number | undefined>(undefined)
   const [sessionInvalid, setSessionInvalid] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
   const { confirm } = useModal()
 
   const muat = useCallback(async () => {
@@ -54,7 +56,18 @@ export function UjianScreen() {
         setSessionInvalid(true)
         return
       }
-      if (!response.ok) throw new Error(String(response.status))
+      if (!response.ok) {
+        const errorData = await response.json() as { error?: string }
+        if (response.status === 409 && errorData.error === 'UJIAN_SELESAI') {
+          router.replace('/selesai')
+          return
+        }
+        if (response.status === 409 && errorData.error === 'UJIAN_TIDAK_BERJALAN') {
+          setFase('tidak-berjalan')
+          return
+        }
+        throw new Error(String(response.status))
+      }
       const data = await response.json() as DataMulai
       if (data.status === 'TERKUNCI') {
         setFase('terkunci')
@@ -67,7 +80,7 @@ export function UjianScreen() {
       setServerNow(data.server_now)
       setFase('mengerjakan')
     } catch { setErrorMuat(true) }
-  }, [])
+  }, [router])
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => void muat(), 0)
@@ -109,7 +122,7 @@ export function UjianScreen() {
 
   const pilihJawaban = useCallback((idSoal: string, idOpsi: string) => {
     setJawaban((current) => ({ ...current, [idSoal]: idOpsi }))
-  }, [])
+  }, [router])
   const toggleFlag = useCallback(() => {
     const aktif = soal[indeks]
     if (!aktif) return
@@ -203,7 +216,7 @@ export function UjianScreen() {
       console.error('[UjianScreen] Gagal memanggil /buka:', err)
       setErrorKunci('Gagal menghubungi server. Coba lagi.')
     }
-  }, [])
+  }, [router])
 
   // Hook anti-curang: trigger lock saat blur/visibility/pagehide
   useAntiCurang({
@@ -248,6 +261,36 @@ export function UjianScreen() {
               Gagal memuat ujian. <button type="button" className="login-form__help" onClick={() => void muat()}>Coba lagi</button>
             </p>
           )}
+        </section>
+      </main>
+    )
+  }
+  if (fase === 'tidak-berjalan') {
+    return (
+      <main className="login-screen">
+        <section className="login-panel" aria-live="polite">
+          <header className="login-panel__header">
+            <img alt="Logo Teknik Informatika Unpad" className="login-mark" src="/logo/ti_unpad.png" />
+            <h1>Tidak Ada Ujian Saat Ini</h1>
+          </header>
+          <p className="waiting-room__state" role="status">
+            Apabila kamu memiliki jadwal ujian sekarang, silakan hubungi asisten.
+          </p>
+          <div style={{ display: 'grid', gap: '10px', marginTop: '22px' }}>
+            <button type="button" className="button button--secondary" onClick={() => setShowHelp((prev) => !prev)}>
+              {showHelp ? 'Tutup Info Asisten' : 'Hubungi Asisten'}
+            </button>
+            {showHelp && (
+              <div className="overlay-terkunci__help-box">
+                <h4>Bantuan Asisten</h4>
+                <p>Hubungi asisten praktikum melalui grup WhatsApp resmi atau sampaikan kendala kepada pengawas ruangan.</p>
+                <p className="overlay-terkunci__help-note">Sertakan nama lengkap dan NPM.</p>
+              </div>
+            )}
+            <Link href="/" className="button button--primary" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+              ← Kembali ke Home
+            </Link>
+          </div>
         </section>
       </main>
     )

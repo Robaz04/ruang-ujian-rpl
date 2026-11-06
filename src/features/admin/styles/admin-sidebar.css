@@ -103,7 +103,6 @@
   background: var(--surface-muted);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--ink);
 }
 
 .admin-sidebar__footer {
@@ -121,13 +120,6 @@
   padding: 6px 10px;
   font-size: 12px;
   color: var(--ink-muted);
-}
-
-.admin-sidebar__status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--success);
 }
 
 .admin-sidebar__logout {
@@ -176,6 +168,7 @@
 
 /* Desktop layout offset when sidebar is present */
 @media (min-width: 861px) {
+
   .admin-dashboard,
   .rekap-page {
     margin-left: 250px !important;
