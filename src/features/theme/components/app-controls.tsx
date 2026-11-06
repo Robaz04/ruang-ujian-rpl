@@ -34,7 +34,7 @@ const AUTH_PAGES = ["/login", "/admin/login"];
 const MAHASISWA_PAGES = ["/", "/ujian", "/selesai"];
 
 export function AppControls() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, ready: themeReady } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const { confirm } = useModal();
@@ -81,7 +81,7 @@ export function AppControls() {
           title={`Ganti ke tema ${nextTheme === "dark" ? "gelap" : "terang"}`}
           type="button"
         >
-          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+          {themeReady ? (theme === "dark" ? <SunIcon /> : <MoonIcon />) : <span aria-hidden="true" className="theme-toggle__placeholder" />}
         </button>
         {isAdmin && !isAuthPage && (
           <button
