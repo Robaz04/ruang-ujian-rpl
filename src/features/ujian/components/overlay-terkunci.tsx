@@ -57,7 +57,7 @@ export function OverlayTerkunci({
     if (!/^\d+$/.test(pastedData)) return;
 
     setKode(pastedData.padEnd(6, ""));
-    
+
     // Focus ke input setelah digit terakhir yang di-paste
     const nextIndex = Math.min(pastedData.length, 5);
     inputRefs.current[nextIndex]?.focus();
@@ -90,9 +90,9 @@ export function OverlayTerkunci({
         <div className="overlay-terkunci__icon">
           <LockIcon />
         </div>
-        
+
         <h2 className="overlay-terkunci__title">Ujian Terkunci</h2>
-        
+
         <p className="overlay-terkunci__message">
           Anda telah berpindah tab atau window. Masukkan kode bypass untuk
           melanjutkan ujian.
@@ -115,37 +115,33 @@ export function OverlayTerkunci({
           ))}
         </div>
 
-        {error && (
+        {sisaDetik && sisaDetik > 0 ? (
+          <div className="overlay-terkunci__blokir" role="alert">
+            Terlalu banyak percobaan salah. Coba lagi dalam {sisaDetik} detik.
+          </div>
+        ) : error ? (
           <div className="overlay-terkunci__error" role="alert">
             {error}
           </div>
-        )}
-
-        {sisaDetik && sisaDetik > 0 && (
-          <div className="overlay-terkunci__blokir">
-            Terlalu banyak percobaan salah. Coba lagi dalam {sisaDetik} detik.
-          </div>
-        )}
+        ) : null}
 
         <div className="overlay-terkunci__actions">
           <p className="overlay-terkunci__hint">
-            Hubungi pengawas ujian untuk mendapatkan kode bypass.
+            Hubungi asisten untuk mendapatkan kode bypass.
           </p>
           <button
             type="button"
             className="overlay-terkunci__btn-help"
             onClick={() => setShowHelp((prev) => !prev)}
           >
-            {showHelp ? "Tutup Info Kontak" : "Hubungi Asisten / Pengawas"}
+            {showHelp ? "Tutup" : "Hubungi Asisten"}
           </button>
         </div>
 
         {showHelp && (
           <div className="overlay-terkunci__help-box">
-            <h4>Bantuan Pengawas Ujian</h4>
-            <p>1. <strong>Di Ruangan Lab:</strong> Silakan angkat tangan dan panggil asisten/dosen pengawas yang bertugas di ruangan.</p>
-            <p>2. <strong>Bila Ujian Online/Remote:</strong> Hubungi asisten melalui WhatsApp grup praktikum atau sampaikan kendala ke admin lab.</p>
-            <p className="overlay-terkunci__help-note">Pastikan menyebutkan <strong>Nama Lengkap & NPM</strong> saat meminta kode bypass.</p>
+            <h4>Hubungi Asisten</h4>
+            <p>Silakan hubungi asisten via discord RPL 2026 atau direct message discord asisten untuk mendapatkan kode bypass</p>
           </div>
         )}
       </div>
