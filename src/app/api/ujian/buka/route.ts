@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const { kode } = parsed.data
 
   const { data: current, error: fetchErr } = await db.from('mahasiswa')
-    .select('npm, status_mhs, seed, gagal_kunci, blokir_kunci_sampai')
+    .select('npm, status_mhs, seed, gagal_kunci, blokir_kunci_sampai, jumlah_pelanggaran')
     .eq('npm', mhs.npm).maybeSingle()
   if (fetchErr || !current) return NextResponse.json({ error: 'DATA_TIDAK_DITEMUKAN' }, { status: 404 })
   if (current.status_mhs !== 'TERKUNCI') return NextResponse.json({ error: 'TIDAK_TERKUNCI' }, { status: 409 })
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     }
   }
 
-  if (!verifikasi(mhs.npm, kode)) {
+  if (!verifikasi(mhs.npm, kode, Date.now(), current.jumlah_pelanggaran ?? 0)) {
     const gagalBaru = (current.gagal_kunci ?? 0) + 1
     const update: { gagal_kunci: number; blokir_kunci_sampai?: string } = { gagal_kunci: gagalBaru }
     await db.from('log_pelanggaran').insert({ npm: mhs.npm, jenis: 'KUNCI_SALAH' })
@@ -61,6 +61,8 @@ export async function POST(request: Request) {
   }).eq('npm', mhs.npm).eq('status_mhs', 'TERKUNCI').select('npm').maybeSingle()
   if (updateError) return NextResponse.json({ error: 'GAGAL_MEMBUKA_UJIAN' }, { status: 500 })
   if (!unlocked) return NextResponse.json({ error: 'STATUS_BERUBAH' }, { status: 409 })
+
+  await db.from('log_pelanggaran').insert({ npm: mhs.npm, jenis: 'KUNCI_DIBUKA' })
 
   return NextResponse.json({
     status: 'MENGERJAKAN',

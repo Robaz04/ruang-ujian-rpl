@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const WINDOW_DETIK = 600; // 10 menit
+const WINDOW_DETIK = 60; // 1 menit (60 detik)
 const PANJANG_KODE = 6;
 
 function getSecret(): string {
@@ -21,11 +21,11 @@ function hitungWindow(timestampMs: number): number {
 }
 
 /**
- * Generate kode bypass 6 digit untuk NPM dan window tertentu.
+ * Generate kode bypass 6 digit untuk NPM, window, dan nomor counter/pelanggaran tertentu.
  */
-function kodeBypass(npm: string, window: number): string {
+function kodeBypass(npm: string, window: number, counter: number = 0): string {
   const secret = getSecret();
-  const data = `${npm}-${window}`;
+  const data = `${npm}-${window}-${counter}`;
   const hmac = createHmac("sha256", secret);
   hmac.update(data);
   const hash = hmac.digest("hex");
@@ -36,21 +36,26 @@ function kodeBypass(npm: string, window: number): string {
 }
 
 /**
- * Dapatkan kode bypass untuk NPM saat ini (window sekarang).
+ * Dapatkan kode bypass untuk NPM saat ini (window sekarang dan counter pelanggaran).
  */
-export function kodeSaatIni(npm: string, nowMs: number = Date.now()): string {
+export function kodeSaatIni(
+  npm: string,
+  nowMs: number = Date.now(),
+  counter: number = 0
+): string {
   const window = hitungWindow(nowMs);
-  return kodeBypass(npm, window);
+  return kodeBypass(npm, window, counter);
 }
 
 /**
- * Verifikasi kode yang diinput user.
+ * Verifikasi kode yang diinput user terhadap window waktu dan counter pelanggaran.
  * Terima kode di window sekarang atau window sebelumnya (grace period).
  */
 export function verifikasi(
   npm: string,
   inputKode: string,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  counter: number = 0
 ): boolean {
   // Validasi format input
   if (typeof inputKode !== "string") return false;
@@ -60,13 +65,13 @@ export function verifikasi(
   const windowSekarang = hitungWindow(nowMs);
 
   // Cek window sekarang
-  const kodeSekarang = kodeBypass(npm, windowSekarang);
+  const kodeSekarang = kodeBypass(npm, windowSekarang, counter);
   if (timingSafeEqualString(kodeSekarang, inputKode)) {
     return true;
   }
 
   // Cek window sebelumnya (grace period)
-  const kodeSebelumnya = kodeBypass(npm, windowSekarang - 1);
+  const kodeSebelumnya = kodeBypass(npm, windowSekarang - 1, counter);
   if (timingSafeEqualString(kodeSebelumnya, inputKode)) {
     return true;
   }

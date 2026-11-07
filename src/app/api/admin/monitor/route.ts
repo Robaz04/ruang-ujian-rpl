@@ -46,7 +46,7 @@ export async function GET() {
     const lockUntil = mhs.blokir_kunci_sampai ? Date.parse(mhs.blokir_kunci_sampai) : 0;
     const serverNowMs = Date.parse(now);
     const remaining = lockUntil > serverNowMs ? Math.ceil((lockUntil - serverNowMs) / 1000) : null;
-    return { ...base, kode_bypass: kodeSaatIni(mhs.npm, serverNowMs), sisa_blokir_detik: remaining };
+    return { ...base, kode_bypass: kodeSaatIni(mhs.npm, serverNowMs, mhs.jumlah_pelanggaran ?? 0), sisa_blokir_detik: remaining };
   });
 
   return NextResponse.json(

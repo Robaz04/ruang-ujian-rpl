@@ -12,7 +12,7 @@ beforeAll(() => {
 describe('kunci.ts', () => {
   const NPM_A = '140810230001'
   const NPM_B = '140810230002'
-  const WINDOW_MS = 600_000 // 10 menit dalam ms
+  const WINDOW_MS = 60_000 // 1 menit dalam ms
 
   it('menghasilkan kode deterministik untuk NPM dan waktu yang sama', () => {
     const now = Date.now()
@@ -54,6 +54,33 @@ describe('kunci.ts', () => {
     const now = Date.now()
     const kodeLama = kodeSaatIni(NPM_A, now - WINDOW_MS * 2)
     expect(verifikasi(NPM_A, kodeLama, now)).toBe(false)
+  })
+
+  it('menghasilkan kode berbeda untuk counter / pelanggaran berbeda', () => {
+    const now = Date.now()
+    const kodePelanggaran1 = kodeSaatIni(NPM_A, now, 1)
+    const kodePelanggaran2 = kodeSaatIni(NPM_A, now, 2)
+    expect(kodePelanggaran1).not.toBe(kodePelanggaran2)
+  })
+
+  it('verifikasi menerima kode untuk counter yang sesuai', () => {
+    const now = Date.now()
+    const kode = kodeSaatIni(NPM_A, now, 1)
+    expect(verifikasi(NPM_A, kode, now, 1)).toBe(true)
+  })
+
+  it('kunci yang sudah dipakai hangus dan tidak bisa dipakai untuk kedua kalinya saat terkunci lagi', () => {
+    const now = Date.now()
+    // Kunci digenerate saat pelanggaran pertama (counter 1)
+    const kodeKunciPelanggaran1 = kodeSaatIni(NPM_A, now, 1)
+
+    // Mahasiswa berhasil membuka ujian pada pelanggaran 1
+    expect(verifikasi(NPM_A, kodeKunciPelanggaran1, now, 1)).toBe(true)
+
+    // Mahasiswa melakukan pelanggaran kedua (counter 2)
+    // Mahasiswa mencoba memasukkan kembali kode kunci pelanggaran 1
+    const hasilPakaiLagi = verifikasi(NPM_A, kodeKunciPelanggaran1, now, 2)
+    expect(hasilPakaiLagi).toBe(false) // DITOLAK!
   })
 
   it('verifikasi menolak kode dengan format salah', () => {
