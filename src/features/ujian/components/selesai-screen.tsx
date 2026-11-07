@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { ActionButton, BackButton } from '@/components/ui/action-button'
 
 type StatusData = {
   config: { status: string; waktu_berakhir: string | null; durasi_menit?: number }
@@ -68,13 +69,7 @@ export function SelesaiScreen() {
           <p className="waiting-room__state" role="status">
             Kamu belum melaksanakan ujian, silakan ujian terlebih dahulu.
           </p>
-          <Link
-            href="/"
-            className="button button--primary"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', marginTop: '22px' }}
-          >
-            ← Kembali ke Home
-          </Link>
+          <BackButton href="/" label="Kembali ke Home" style={{ marginTop: '22px' }} />
         </section>
       </main>
     )
@@ -107,18 +102,11 @@ export function SelesaiScreen() {
             Kamu belum melaksanakan ujian, silakan masuk ke ruang ujian dengan menekan tombol di bawah.
           </div>
 
-          <Link
+          <ActionButton
             href="/ujian"
-            className="button button--primary"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              textDecoration: 'none',
-            }}
-          >
-            Masuk ke Ruang Ujian →
-          </Link>
+            label="Masuk ke Ruang Ujian"
+            direction="right"
+          />
 
           <p className="login-panel__footer">
             Silakan hubungi asisten apabila ada pertanyaan.
@@ -158,20 +146,12 @@ export function SelesaiScreen() {
           </div>
 
           <div style={{ display: 'grid', gap: '10px' }}>
-            <Link
+            <ActionButton
               href="/ujian"
-              className="button button--primary"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-                background: 'var(--danger)',
-                borderColor: 'var(--danger)',
-              }}
-            >
-              Kembali ke Ruang Ujian →
-            </Link>
+              label="Kembali ke Ruang Ujian"
+              direction="right"
+              variant="danger"
+            />
 
             <button
               type="button"
@@ -252,18 +232,7 @@ export function SelesaiScreen() {
         </div>
 
         <div style={{ display: 'grid', gap: '10px' }}>
-          <Link
-            href="/"
-            className="button button--primary"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              textDecoration: 'none',
-            }}
-          >
-            ← &nbsp; Kembali ke Home
-          </Link>
+          <BackButton href="/" label="Kembali ke Home" />
         </div>
 
         <p className="login-panel__footer">

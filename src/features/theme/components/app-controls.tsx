@@ -59,17 +59,20 @@ export function AppControls() {
   }, [isMahasiswa]);
 
   const logout = useCallback(async () => {
+    const isDiUjian = pathname === "/ujian";
     const dikonfirmasi = await confirm({
-      title: "Keluar dari aplikasi?",
-      message: "Apakah Anda yakin ingin keluar? Sesi Anda akan berakhir dan Anda perlu login kembali.",
-      confirmLabel: "Ya, keluar",
+      title: isDiUjian ? "Keluar saat ujian berlangsung?" : "Keluar dari aplikasi?",
+      message: isDiUjian
+        ? "Ujian Anda masih berjalan! Jika Anda keluar sekarang, sesi ujian Anda akan terkunci dan Anda membutuhkan kode bypass dari asisten untuk masuk kembali."
+        : "Apakah Anda yakin ingin keluar? Sesi Anda akan berakhir dan Anda perlu login kembali.",
+      confirmLabel: isDiUjian ? "Ya, tetap keluar" : "Ya, keluar",
       cancelLabel: "Batal",
     });
     if (!dikonfirmasi) return;
     await fetch(isAdmin ? "/api/admin/logout" : "/api/auth/logout", { method: "POST" });
     router.replace(isAdmin ? "/admin/login" : "/login");
     router.refresh();
-  }, [confirm, isAdmin, router]);
+  }, [confirm, isAdmin, router, pathname]);
 
   return (
     <>

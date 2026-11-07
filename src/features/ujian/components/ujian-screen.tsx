@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { BackButton } from '@/components/ui/action-button'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import { useAutosave } from '@/features/ujian/use-autosave'
 import { useModal } from '@/features/modal/components/modal-provider'
@@ -156,6 +157,7 @@ export function UjianScreen() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body,
+          keepalive: true,
         })
         if (response.status === 401) {
           setSessionInvalid(true)
@@ -287,9 +289,7 @@ export function UjianScreen() {
                 <p className="overlay-terkunci__help-note">Sertakan nama lengkap dan NPM.</p>
               </div>
             )}
-            <Link href="/" className="button button--primary" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
-              ← Kembali ke Home
-            </Link>
+            <BackButton href="/" label="Kembali ke Home" />
           </div>
         </section>
       </main>

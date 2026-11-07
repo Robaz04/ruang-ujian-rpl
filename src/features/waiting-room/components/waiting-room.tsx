@@ -3,12 +3,18 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabaseBrowser } from '@/lib/supabase-browser'
 import { useServerClock } from '@/features/ujian/use-server-clock'
+import { AnimatedText } from '@/components/ui/animated-text'
+import { ActionButton } from '@/components/ui/action-button'
 import '../styles/session-invalid.css'
 
-type Status = {
+export type Status = {
   config: { status: string; waktu_berakhir: string | null; durasi_menit: number }
   mhs: { nama: string; status_mhs: string }
   server_now: string
+}
+
+interface WaitingRoomProps {
+  initialStatus?: Status | null
 }
 
 const formatDurasi = (menit?: number | null) => {
@@ -20,9 +26,9 @@ const formatDurasi = (menit?: number | null) => {
   return `${jam} jam ${sisaMenit} menit`
 }
 
-export function WaitingRoom() {
+export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
   const router = useRouter()
-  const [status, setStatus] = useState<Status | null>(null)
+  const [status, setStatus] = useState<Status | null>(initialStatus)
   const [error, setError] = useState(false)
   const [sessionInvalid, setSessionInvalid] = useState(false)
   const refresh = useCallback(async () => {
@@ -38,11 +44,14 @@ export function WaitingRoom() {
     } catch { setError(true) }
   }, [])
   useEffect(() => {
-    const initialLoad = window.setTimeout(() => void refresh(), 0)
-    const fallback = window.setInterval(refresh, 7_000)
+    // Jika belum ada initial data dari SSR, muat status segera
+    if (!initialStatus) {
+      void refresh()
+    }
+    const fallback = window.setInterval(refresh, 10_000)
     const channel = supabaseBrowser.channel('waiting-room-config').on('postgres_changes', { event: '*', schema: 'public', table: 'config_ujian' }, () => void refresh()).subscribe()
-    return () => { window.clearTimeout(initialLoad); window.clearInterval(fallback); void supabaseBrowser.removeChannel(channel) }
-  }, [refresh])
+    return () => { window.clearInterval(fallback); void supabaseBrowser.removeChannel(channel) }
+  }, [refresh, initialStatus])
 
   const { sisaMs } = useServerClock(
     status && status.config.status === 'BERJALAN' ? { server_now: status.server_now, waktu_berakhir: status.config.waktu_berakhir } : null,
@@ -85,11 +94,9 @@ export function WaitingRoom() {
         <section aria-labelledby="landing-hero-title" className="landing__hero">
           <p className="landing__eyebrow">Praktikum Software Engineering 2026</p>
           <h1 id="landing-hero-title">
-            Selamat datang,
-            {status ? (
+            <AnimatedText text="Selamat datang," className="inline-block" animationType="letters" />
+            {status?.mhs.nama && (
               <span className="landing__hero-name">{status.mhs.nama}</span>
-            ) : (
-              <span className="skeleton skeleton--title" style={{ display: 'inline-block', width: '220px', height: '36px', verticalAlign: 'middle', marginLeft: '12px' }} />
             )}
           </h1>
           <p className="landing__lead">
@@ -120,16 +127,21 @@ export function WaitingRoom() {
             )}
           </div>
           {bisaMulai && (
-            <a className="button button--primary landing__cta" href="/ujian">
-              Masuk Ruang Ujian
-              <span aria-hidden="true">→</span>
-            </a>
+            <ActionButton
+              href="/ujian"
+              label="Masuk Ruang Ujian"
+              direction="right"
+              className="landing__cta"
+            />
           )}
           {terkunci && berjalan && (
-            <a className="button button--primary landing__cta" href="/ujian" style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }}>
-              Masuk Ruang Ujian (Terkunci)
-              <span aria-hidden="true">→</span>
-            </a>
+            <ActionButton
+              href="/ujian"
+              label="Masuk Ruang Ujian (Terkunci)"
+              direction="right"
+              variant="danger"
+              className="landing__cta"
+            />
           )}
           {status && !selesai && !berjalan && (
             <p className="landing__locked">Ujian akan aktif setelah asisten menekan tombol mulai di dashboard admin.</p>
@@ -143,7 +155,7 @@ export function WaitingRoom() {
             <h3>Status Ujian</h3>
             {status ? (
               <>
-                <p>{status.config.status === 'BERJALAN' ? 'Sesi ujian sedang berlangsung' : status.config.status === 'SELESAI' ? 'Sesi ujian telah berakhir' : 'Menunggu sesi dibuka'}</p>
+                <p>{status.config.status === 'BERJALAN' ? 'Ujian Sedang Berjalan' : status.config.status === 'SELESAI' ? 'Tidak ada ujian saat ini' : 'Menunggu sesi dibuka'}</p>
                 <span className="landing__card-meta">Sinkron otomatis dengan server</span>
               </>
             ) : (
@@ -186,11 +198,11 @@ export function WaitingRoom() {
         <section aria-labelledby="landing-rules-title" className="landing__rules">
           <h2 id="landing-rules-title">Tata Tertib Ujian</h2>
           <ol>
-            <li>Gunakan peramban yang sama selama ujian berlangsung.</li>
-            <li>Jangan berpindah tab, meminimalkan, atau menutup halaman ujian — sesi akan terkunci.</li>
-            <li>Jawaban tersimpan otomatis setiap 20 detik; tetap tunggu indikator “Tersimpan” sebelum menutup.</li>
+            <li>Gunakan device yang sama selama ujian berlangsung.</li>
+            <li>Jangan berpindah tab, meminimalkan, atau menutup halaman ujian, sesi akan terkunci.</li>
+            <li>Jawaban tersimpan otomatis setiap 20 detik, tetap tunggu indikator “Tersimpan” sebelum menutup.</li>
             <li>Saat waktu habis, jawaban dikumpulkan otomatis oleh sistem.</li>
-            <li>Jika terkunci, segera hubungi pengawas ruangan.</li>
+            <li>Jika terkunci, segera hubungi asisten.</li>
           </ol>
         </section>
       </main>
