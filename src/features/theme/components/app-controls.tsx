@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { removeAllAutosaveBuffers } from "@/features/ujian/autosave-buffer";
 import { useTheme } from "@/features/theme/theme-provider";
 import { useModal } from "@/features/modal/components/modal-provider";
 
@@ -69,7 +70,8 @@ export function AppControls() {
       cancelLabel: "Batal",
     });
     if (!dikonfirmasi) return;
-    await fetch(isAdmin ? "/api/admin/logout" : "/api/auth/logout", { method: "POST" });
+    const response = await fetch(isAdmin ? "/api/admin/logout" : "/api/auth/logout", { method: "POST" });
+    if (response.ok && !isAdmin) removeAllAutosaveBuffers(window.localStorage);
     router.replace(isAdmin ? "/admin/login" : "/login");
     router.refresh();
   }, [confirm, isAdmin, router, pathname]);

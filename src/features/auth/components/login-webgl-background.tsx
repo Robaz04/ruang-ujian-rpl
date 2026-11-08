@@ -112,13 +112,12 @@ export function LoginWebGLBackground() {
     const start = performance.now();
     let frame = 0;
     let previousFrame = 0;
-    let isDark = document.querySelector(".app-shell")?.getAttribute("data-theme") !== "light";
+    let isDark = document.documentElement.getAttribute("data-theme") !== "light";
 
     const themeObserver = new MutationObserver(() => {
-      isDark = document.querySelector(".app-shell")?.getAttribute("data-theme") !== "light";
+      isDark = document.documentElement.getAttribute("data-theme") !== "light";
     });
-    const themeRoot = document.querySelector(".app-shell");
-    if (themeRoot) themeObserver.observe(themeRoot, { attributes: true, attributeFilter: ["data-theme"] });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);

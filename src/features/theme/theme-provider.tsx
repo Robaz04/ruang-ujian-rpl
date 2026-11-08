@@ -13,21 +13,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      const initialTheme: Theme = saved === "light" || saved === "dark" ? saved : "dark";
-      setTheme(initialTheme);
-      document.documentElement.setAttribute("data-theme", initialTheme);
-    } catch {
-      document.documentElement.setAttribute("data-theme", "dark");
-    }
-    setHydrated(true);
+    const initialize = () => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        const initialTheme: Theme = saved === "light" || saved === "dark" ? saved : "dark";
+        setTheme(initialTheme);
+        document.documentElement.setAttribute("data-theme", initialTheme);
+      } catch {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      setHydrated(true);
+    };
+    const timer = window.setTimeout(initialize, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.setAttribute("data-theme", theme);
   }, [hydrated, theme]);
+
 
   const toggleTheme = useCallback(() => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -44,7 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   return (
     <ThemeContext.Provider value={value}>
-      <div className="app-shell" data-theme={theme}>{children}</div>
+      <div className="app-shell" data-theme={hydrated ? theme : undefined}>{children}</div>
     </ThemeContext.Provider>
   );
 }
