@@ -285,7 +285,7 @@ export function UjianScreen() {
             {showHelp && (
               <div className="overlay-terkunci__help-box">
                 <h4>Bantuan Asisten</h4>
-                <p>Hubungi asisten praktikum melalui grup WhatsApp resmi atau sampaikan kendala kepada pengawas ruangan.</p>
+                <p>Hubungi asisten praktikum melalui Discord RPL 2026.</p>
                 <p className="overlay-terkunci__help-note">Sertakan nama lengkap dan NPM.</p>
               </div>
             )}

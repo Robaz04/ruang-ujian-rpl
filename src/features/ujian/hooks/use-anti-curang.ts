@@ -98,11 +98,14 @@ export function useAntiCurang({ enabled, onLock }: UseAntiCurangOptions) {
 
     // Cleanup listeners saat unmount atau enabled = false
     return () => {
-      // Jika saat unmount ada timeout blur yang sedang aktif (artinya peserta blur lalu navigasi pergi),
-      // eksekusi kunci SEGERA, jangan biarkan peserta lolos tanpa terkunci!
-      if (blurTimeoutRef.current) {
-        triggerImmediateLock();
-      }
+      // Selalu trigger lock saat cleanup berjalan.
+      // Ini mencakup semua skenario navigasi keluar dari halaman ujian:
+      // - Tombol back browser (SPA popstate)
+      // - Navigasi URL manual
+      // - Unmount komponen akibat routing
+      // Server (/api/ujian/kunci) mengabaikan request jika status bukan MENGERJAKAN,
+      // sehingga call ini aman bahkan jika ujian sudah selesai/sudah terkunci sebelumnya.
+      triggerImmediateLock();
 
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
