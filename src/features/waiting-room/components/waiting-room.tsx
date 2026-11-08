@@ -125,10 +125,52 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
           <div className="landing__status-row" aria-live="polite">
             {status ? (
               <>
-                {berjalan && sisaTeks !== null && (
-                  <span className="landing__countdown" role="timer" aria-label={`Sisa waktu ${sisaTeks}`}>
-                    Sisa waktu <strong>{sisaTeks}</strong>
-                  </span>
+                {/* State: sudah selesai ujian */}
+                {selesai && (
+                  <div className="landing__info-box landing__info-box--selesai" role="status">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    Ujian kamu telah selesai dilaksanakan
+                  </div>
+                )}
+                {/* State: terkunci */}
+                {terkunci && !selesai && (
+                  <div className="landing__info-box landing__info-box--terkunci" role="status">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    {berjalan
+                      ? 'Sesi ujian kamu terkunci silakan hubungi asisten untuk membuka kembali sesi ujian'
+                      : 'Sesi ujian kamu terkunci karena meninggalkan halaman ujian'}
+                  </div>
+                )}
+                {/* State: ujian sedang berjalan & boleh masuk */}
+                {bisaMulai && (
+                  <div className="landing__info-box landing__info-box--berjalan" role="status">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    Ujian sedang berlangsung
+                    {sisaTeks !== null && (
+                      <span className="landing__info-box-countdown">
+                        — sisa <strong>{sisaTeks}</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
+                {/* State: tidak ada ujian */}
+                {!selesai && !terkunci && !berjalan && (
+                  <div className="landing__info-box landing__info-box--tunggu" role="status">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    Saat ini tidak ada ujian yang sedang berlangsung
+                  </div>
                 )}
               </>
             ) : (
@@ -152,9 +194,6 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
               className="landing__cta"
             />
           )}
-          {status && !selesai && !berjalan && (
-            <p className="landing__locked">Ujian akan aktif setelah asisten menekan tombol mulai di dashboard admin.</p>
-          )}
           {error && <p className="login-form__error" role="status">Status ujian belum dapat dimuat. Sistem mencoba kembali secara otomatis.</p>}
         </section>
 
@@ -164,7 +203,7 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
             <h3>Status Ujian</h3>
             {status ? (
               <>
-                <p>{status.config.status === 'BERJALAN' ? 'Ujian Sedang Berjalan' : status.config.status === 'SELESAI' ? 'Tidak ada ujian saat ini' : 'Menunggu sesi dibuka'}</p>
+                <p>{status.config.status === 'BERJALAN' ? 'Ujian sedang berjalan' : status.config.status === 'SELESAI' ? 'Tidak ada ujian saat ini' : 'Menunggu sesi dibuka'}</p>
                 <span className="landing__card-meta">Sinkron otomatis dengan server</span>
               </>
             ) : (

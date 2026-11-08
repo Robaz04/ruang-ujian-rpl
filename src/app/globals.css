@@ -497,6 +497,37 @@ button, input { font: inherit; }
 .landing__badge--jalan::before { background: var(--success); animation: pulse-dot 1.6s ease infinite; }
 .landing__badge--selesai::before { background: var(--success); }
 .landing__badge--tunggu::before { background: var(--warning); }
+.landing__info-box {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; line-height: 1.4;
+}
+.landing__info-box--tunggu {
+  background: #faf3e0; border: 1px solid #e8d8a0; color: #7a5f1e;
+}
+.landing__info-box--selesai {
+  background: #edfaf2; border: 1px solid #a3e4ba; color: #1a6b3c;
+}
+.landing__info-box--berjalan {
+  background: #eaf3ff; border: 1px solid #93c5fd; color: #1a4f8b;
+}
+.landing__info-box--terkunci {
+  background: #fff4ed; border: 1px solid #fbb97d; color: #9a3800;
+}
+.landing__info-box-countdown { font-weight: 400; }
+.landing__info-box-countdown strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dark .landing__info-box--tunggu {
+  background: rgba(250, 220, 120, 0.08); border-color: rgba(230, 190, 80, 0.3); color: #d4aa50;
+}
+.dark .landing__info-box--selesai {
+  background: rgba(60, 200, 110, 0.08); border-color: rgba(60, 200, 110, 0.3); color: #4cbb7f;
+}
+.dark .landing__info-box--berjalan {
+  background: rgba(59, 130, 246, 0.08); border-color: rgba(59, 130, 246, 0.3); color: #7cb4f8;
+}
+.dark .landing__info-box--terkunci {
+  background: rgba(249, 115, 22, 0.08); border-color: rgba(249, 115, 22, 0.3); color: #f4915a;
+}
 .landing__countdown { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-muted); font-size: 14px; }
 .landing__countdown strong { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
 .landing__cta {
