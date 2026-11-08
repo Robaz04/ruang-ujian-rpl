@@ -286,22 +286,39 @@ button, input { font: inherit; }
   border-bottom: 1px solid var(--border);
 }
 .ujian-brand { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
-.ujian-topbar__left { display: flex; align-items: center; gap: 18px; }
+.ujian-timer-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 14px;
+}
 .ujian-timer {
-  font-size: 24px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ujian-timer strong {
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
 .ujian-save {
+  min-width: 112px;
   color: var(--ink-muted);
   font-size: 13px;
+  text-align: center;
 }
+.ujian-save--tersimpan { color: #36d47a; font-weight: 700; }
+.ujian-save--gagal { color: var(--danger); font-weight: 600; }
 .ujian-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 28px;
-  width: min(100% - 48px, 1260px);
+  width: min(100% - 48px, 1320px);
   margin: 0 auto;
   padding: 32px 0 56px;
 }
@@ -320,11 +337,18 @@ button, input { font: inherit; }
 }
 .ujian-soal__header h1 { margin: 0; font-size: 18px; font-weight: 600; }
 .ujian-flag {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  min-height: 38px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--canvas);
   color: var(--ink);
-  padding: 6px 14px;
+  padding: 0 14px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -374,7 +398,15 @@ button, input { font: inherit; }
 }
 .ujian-opsi--dipilih .ujian-opsi__huruf { border-color: var(--surface); }
 .ujian-opsi__teks { line-height: 1.55; font-size: 15px; }
-.ujian-nav { display: flex; justify-content: space-between; gap: 12px; }
+.ujian-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.ujian-nav > :first-child { justify-self: start; }
+.ujian-nav > :last-child { justify-self: end; }
+.ujian-nav .button { min-width: 132px; }
 .ujian-panel {
   align-self: start;
   position: sticky;
@@ -384,7 +416,48 @@ button, input { font: inherit; }
   border: 1px solid var(--border);
   border-radius: 12px;
 }
-.ujian-panel h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+.ujian-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ujian-countdown-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid #72d99a;
+  border-radius: 10px;
+  background: #e7faee;
+  color: #176b3b;
+}
+.ujian-countdown-box > span { font-size: 14px; font-weight: 600; }
+.ujian-countdown-box > strong { font-size: 24px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.ujian-countdown-box[data-urgency="peringatan"] {
+  border-color: #f2cf58;
+  background: #fff8d9;
+  color: #795500;
+}
+.ujian-countdown-box[data-urgency="kritis"] {
+  border-color: #f28b82;
+  background: #fff0ef;
+  color: #a32018;
+}
+.ujian-countdown-box[data-urgency="kritis"] {
+  border-color: #f28b82;
+  background: #fff0ef;
+  color: #a32018;
+}
+:root[data-theme="dark"] .ujian-countdown-box { border-color: #34764b; background: #14271b; color: #79e39d; }
+:root[data-theme="dark"] .ujian-countdown-box[data-urgency="peringatan"] { border-color: #8c7121; background: #2b2411; color: #f4d36a; }
+:root[data-theme="dark"] .ujian-countdown-box[data-urgency="kritis"] { border-color: #8e3934; background: #301817; color: #ff938c; }
+.ujian-countdown-box + .ujian-panel__heading { margin-top: 0; }
+.ujian-panel h2 { margin: 0 0 16px; font-size: 15px; font-weight: 600; }
 .ujian-grid {
   list-style: none;
   margin: 0 0 18px;
@@ -394,7 +467,10 @@ button, input { font: inherit; }
   gap: 8px;
 }
 .ujian-grid__item {
-  aspect-ratio: 1;
+  width: 100%;
+  min-width: 42px;
+  min-height: 42px;
+  aspect-ratio: 1.35;
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
@@ -427,7 +503,18 @@ button, input { font: inherit; }
   .ujian-panel { position: static; }
   .ujian-topbar { padding: 10px 88px 10px 16px; }
   .ujian-brand { display: none; }
-  .ujian-timer { font-size: 20px; }
+  .ujian-timer-row { justify-content: flex-start; }
+  .ujian-timer strong { font-size: 20px; }
+  .ujian-nav { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+  .ujian-nav .button { min-width: 0; padding-inline: 12px; }
+  .ujian-save { min-width: 88px; font-size: 12px; }
+  .ujian-panel__heading { align-items: flex-start; }
+  .ujian-countdown-box { min-height: 56px; margin-bottom: 14px; padding: 10px 14px; }
+  .ujian-countdown-box > strong { font-size: 21px; }
+  .ujian-grid { grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); }
+  .ujian-grid__item { min-width: 46px; min-height: 44px; aspect-ratio: auto; }
+  .ujian-soal { padding: 20px; }
+  .ujian-flag { padding-inline: 10px; }
 }
 
 /* ===== Landing page mahasiswa ===== */

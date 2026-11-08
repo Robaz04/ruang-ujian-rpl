@@ -47,20 +47,16 @@ export function MonitorTable({ mahasiswa, onRefresh }: MonitorTableProps) {
   const [tokenTimers, setTokenTimers] = useState<Record<string, { sisa: number; persen: number }>>({});
   const { confirm } = useModal();
 
-  // Sinkronkan metadata kode bypass:
-  // - Jika kode baru terdeteksi pada mahasiswa, reset waktu mulai
-  // - Jika halaman direfresh tapi kodenya masih sama, pertahankan waktu mulai asli dari sessionStorage
+  // Sinkronkan metadata bypass setelah render agar effect tidak memperbarui state secara sinkron.
   useEffect(() => {
-    setTokenMeta((prev) => {
-      const baseline = Object.keys(prev).length > 0 ? prev : getStoredMeta();
-      const next = { ...baseline };
+    const syncMetadata = () => {
+      const next = { ...getStoredMeta() };
       let changed = false;
       const activeNpms = new Set<string>();
 
       for (const mhs of mahasiswa) {
         if (mhs.status === "TERKUNCI" && mhs.kode_bypass) {
           activeNpms.add(mhs.npm);
-          // Jika belum ada atau kodenya baru/berbeda, catat waktu mulai baru
           if (!next[mhs.npm] || next[mhs.npm].kode !== mhs.kode_bypass) {
             next[mhs.npm] = { kode: mhs.kode_bypass, createdAt: Date.now() };
             changed = true;
@@ -68,7 +64,6 @@ export function MonitorTable({ mahasiswa, onRefresh }: MonitorTableProps) {
         }
       }
 
-      // Bersihkan mahasiswa yang sudah tidak terkunci
       for (const npm of Object.keys(next)) {
         if (!activeNpms.has(npm)) {
           delete next[npm];
@@ -76,12 +71,11 @@ export function MonitorTable({ mahasiswa, onRefresh }: MonitorTableProps) {
         }
       }
 
-      if (changed || Object.keys(prev).length === 0) {
-        saveStoredMeta(next);
-        return next;
-      }
-      return prev;
-    });
+      if (changed) saveStoredMeta(next);
+      setTokenMeta(next);
+    };
+    const timer = window.setTimeout(syncMetadata, 0);
+    return () => window.clearTimeout(timer);
   }, [mahasiswa]);
 
   // Update timer visual sisa token 60 detik per mahasiswa setiap detik

@@ -28,6 +28,7 @@ export async function PUT(request: Request) {
 
   const { data: mahasiswa, error: errorMhs } = await db.from('mahasiswa').select('status_mhs').eq('npm', mhs.npm).maybeSingle()
   if (errorMhs || !mahasiswa) return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 })
+  if (mahasiswa.status_mhs === 'SELESAI') return NextResponse.json({ status: 'SELESAI' }, { headers: { 'Cache-Control': 'no-store' } })
   if (mahasiswa.status_mhs !== 'MENGERJAKAN') return NextResponse.json({ error: 'TIDAK_DAPAT_MENYIMPAN' }, { status: 409 })
 
   // Validasi id soal dan id opsi terhadap bank soal server.

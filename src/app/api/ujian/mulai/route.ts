@@ -72,6 +72,7 @@ export async function POST() {
   const sisaMs = Date.parse(deadline) - Date.parse(now)
   return NextResponse.json({
     status: 'MENGERJAKAN',
+    npm: mhs.npm,
     sisa_menit: Math.max(0, Math.ceil(sisaMs / 60_000)),
     soal: soalUntuk(seed),
     jawaban: (jawabanRow?.list_jawaban as Record<string, string> | null) ?? {},

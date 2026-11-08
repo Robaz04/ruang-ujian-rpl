@@ -11,7 +11,7 @@ export async function GET() {
   if (!currentMahasiswa) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 })
   return NextResponse.json({
     config: { status: config.status, waktu_berakhir: config.waktu_berakhir, durasi_menit: config.durasi_menit },
-    mhs: { nama: currentMahasiswa.nama, status_mhs: currentMahasiswa.status_mhs },
+    mhs: { npm: currentMahasiswa.npm, nama: currentMahasiswa.nama, status_mhs: currentMahasiswa.status_mhs },
     server_now: now,
   }, { headers: { 'Cache-Control': 'no-store' } })
 }
