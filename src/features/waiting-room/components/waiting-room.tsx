@@ -45,13 +45,12 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
     } catch { setError(true) }
   }, [])
   useEffect(() => {
-    // Jika belum ada initial data dari SSR, muat status segera
-    if (!initialStatus) {
-      void refresh()
-    }
+    const initialLoad = window.setTimeout(() => {
+      if (!initialStatus) void refresh();
+    }, 0);
     const fallback = window.setInterval(refresh, 10_000)
     const channel = supabaseBrowser.channel('waiting-room-config').on('postgres_changes', { event: '*', schema: 'public', table: 'config_ujian' }, () => void refresh()).subscribe()
-    return () => { window.clearInterval(fallback); void supabaseBrowser.removeChannel(channel) }
+    return () => { window.clearTimeout(initialLoad); window.clearInterval(fallback); void supabaseBrowser.removeChannel(channel) }
   }, [refresh, initialStatus])
 
   const { sisaMs } = useServerClock(

@@ -1,12 +1,12 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BackButton } from '@/components/ui/action-button'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import { useAutosave } from '@/features/ujian/use-autosave'
 import { useModal } from '@/features/modal/components/modal-provider'
 import { useAntiCurang } from '@/features/ujian/hooks/use-anti-curang'
+import { autosaveKey, readBuffer, removeBuffer, writeBuffer } from '@/features/ujian/autosave-buffer'
 import { OverlayTerkunci } from './overlay-terkunci'
 import '../styles/anti-curang.css'
 import '../../waiting-room/styles/session-invalid.css'
@@ -19,6 +19,7 @@ type DataMulai = {
   ditandai?: string[]
   waktu_berakhir?: string | null
   server_now: string
+  npm?: string
 }
 type Fase = 'memuat' | 'terkunci' | 'mengerjakan' | 'selesai' | 'tidak-berjalan'
 
@@ -47,11 +48,31 @@ export function UjianScreen() {
   const [sisaBlokir, setSisaBlokir] = useState<number | undefined>(undefined)
   const [sessionInvalid, setSessionInvalid] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
+  const [npm, setNpm] = useState<string | null>(null)
+  const npmRef = useRef<string | null>(null)
+  const pendingResumeRef = useRef<{ jawaban: Record<string, string>; ditandai: string[] } | null>(null)
   const { confirm } = useModal()
 
   const muat = useCallback(async () => {
     setErrorMuat(false)
     try {
+      const statusResponse = await fetch('/api/status', { cache: 'no-store' })
+      if (statusResponse.status === 401) {
+        setSessionInvalid(true)
+        return
+      }
+      if (statusResponse.ok) {
+        const statusData = await statusResponse.json() as { mhs?: { npm?: string; status_mhs?: string } }
+        if (statusData.mhs?.npm) {
+          npmRef.current = statusData.mhs.npm
+          setNpm(statusData.mhs.npm)
+        }
+        if (statusData.mhs?.status_mhs === 'SELESAI') {
+          if (statusData.mhs.npm) removeBuffer(window.localStorage, autosaveKey(statusData.mhs.npm))
+          router.replace('/selesai')
+          return
+        }
+      }
       const response = await fetch('/api/ujian/mulai', { method: 'POST' })
       if (response.status === 401) {
         setSessionInvalid(true)
@@ -60,6 +81,8 @@ export function UjianScreen() {
       if (!response.ok) {
         const errorData = await response.json() as { error?: string }
         if (response.status === 409 && errorData.error === 'UJIAN_SELESAI') {
+          const key = npmRef.current ? autosaveKey(npmRef.current) : null
+          if (key) removeBuffer(window.localStorage, key)
           router.replace('/selesai')
           return
         }
@@ -70,13 +93,25 @@ export function UjianScreen() {
         throw new Error(String(response.status))
       }
       const data = await response.json() as DataMulai
+      if (data.npm) {
+        npmRef.current = data.npm
+        setNpm(data.npm)
+      }
       if (data.status === 'TERKUNCI') {
         setFase('terkunci')
         return
       }
       setSoal(data.soal ?? [])
-      setJawaban(data.jawaban ?? {})
-      setDitandai(data.ditandai ?? [])
+      const serverSnapshot = { jawaban: data.jawaban ?? {}, ditandai: data.ditandai ?? [] }
+      const key = data.npm ? autosaveKey(data.npm) : null
+      const localBuffer = key ? readBuffer(window.localStorage, key) : null
+      const resumed = localBuffer?.dirty
+        ? { snapshot: { jawaban: localBuffer.jawaban, ditandai: localBuffer.ditandai }, dirty: true }
+        : { snapshot: serverSnapshot, dirty: false }
+      if (key) writeBuffer(window.localStorage, key, resumed.snapshot, resumed.dirty)
+      pendingResumeRef.current = resumed.dirty ? resumed.snapshot : null
+      setJawaban(resumed.snapshot.jawaban)
+      setDitandai(resumed.snapshot.ditandai)
       setWaktuBerakhir(data.waktu_berakhir ?? null)
       setServerNow(data.server_now)
       setFase('mengerjakan')
@@ -89,7 +124,22 @@ export function UjianScreen() {
   }, [muat])
 
   const snapshot = useMemo(() => ({ jawaban, ditandai }), [jawaban, ditandai])
-  const { state: saveState, flush } = useAutosave(snapshot, fase === 'mengerjakan')
+  const { state: saveState, flush, clear: clearLocalBuffer } = useAutosave(snapshot, {
+    storageKey: autosaveKey(npm ?? 'pending'),
+    enabled: fase === 'mengerjakan' && npm !== null && !terkunciLokal,
+    onServerComplete: () => {
+      clearLocalBuffer()
+      router.replace('/selesai')
+    },
+  })
+  useEffect(() => {
+    if (fase !== 'mengerjakan' || !pendingResumeRef.current || !npm) return
+    const pending = pendingResumeRef.current
+    pendingResumeRef.current = null
+    writeBuffer(window.localStorage, autosaveKey(npm), pending, true)
+    void flush()
+  }, [fase, npm, flush])
+
   const { sisaMs } = useServerClock(
     fase === 'mengerjakan' && serverNow ? { server_now: serverNow, waktu_berakhir: waktuBerakhir } : null,
     fase === 'mengerjakan',
@@ -105,6 +155,7 @@ export function UjianScreen() {
       const response = await fetch('/api/ujian/submit', { method: 'POST' })
       if (!response.ok) throw new Error(String(response.status))
       setPesanWaktuHabis(otomatis)
+      clearLocalBuffer()
       setFase('selesai')
       router.replace('/selesai')
     } catch {
@@ -112,7 +163,7 @@ export function UjianScreen() {
       setPesanWaktuHabis(false)
       setErrorMuat(true)
     }
-  }, [submitting, flush, router])
+  }, [submitting, flush, clearLocalBuffer, router])
 
   // Auto-submit saat waktu habis (PRD: server tetap penentu akhir).
   useEffect(() => {
@@ -151,6 +202,7 @@ export function UjianScreen() {
     setSoal([])
 
     const body = JSON.stringify(snapshot)
+    await flush()
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const response = await fetch('/api/ujian/kunci', {
@@ -171,7 +223,7 @@ export function UjianScreen() {
       }
     }
     // Tetap terkunci lokal; minta mahasiswa menghubungi pengawas jika server tidak terjangkau.
-  }, [snapshot])
+  }, [snapshot, flush])
 
   const handleUnlock = useCallback(async (kode: string) => {
     setErrorKunci(null)
@@ -314,27 +366,25 @@ export function UjianScreen() {
 
   const aktif = soal[indeks]
   const sisaTeks = sisaMs === null ? '—:—' : formatSisa(sisaMs)
+  const countdownUrgency = sisaMs !== null && sisaMs <= 60_000
+    ? 'kritis'
+    : sisaMs !== null && sisaMs <= 5 * 60_000
+      ? 'peringatan'
+      : 'normal'
   const belumDijawab = soal.filter((s) => !jawaban[s.id]).length
 
   return (
     <main className="ujian-screen" onContextMenu={(event) => event.preventDefault()}>
-      <header className="ujian-topbar">
-        <div className="ujian-topbar__left">
-          <div className="ujian-brand">Ruang Ujian RPL</div>
-          <div className="ujian-timer" role="timer" aria-live="off">{sisaTeks}</div>
-        </div>
-        <div className="ujian-save" role="status">
-          {saveState === 'menyimpan' && 'Menyimpan…'}
-          {saveState === 'tersimpan' && 'Tersimpan'}
-          {saveState === 'gagal' && 'Belum tersimpan'}
-        </div>
-      </header>
       <div className="ujian-layout">
         <section className="ujian-soal" aria-labelledby="ujian-soal-judul">
           <header className="ujian-soal__header">
             <h1 id="ujian-soal-judul">Soal {indeks + 1} dari {soal.length}</h1>
             <button type="button" className={ditandai.includes(aktif.id) ? 'ujian-flag ujian-flag--aktif' : 'ujian-flag'} onClick={toggleFlag} aria-pressed={ditandai.includes(aktif.id)}>
-              {ditandai.includes(aktif.id) ? '★ Ditandai' : '☆ Tandai'}
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 21V5" />
+                <path d="M5 5c5-4 9 4 14 0v11c-5 4-9-4-14 0" />
+              </svg>
+              {ditandai.includes(aktif.id) ? 'Flagged' : 'Flag'}
             </button>
           </header>
           <p className="ujian-pertanyaan">{aktif.pertanyaan}</p>
@@ -354,11 +404,28 @@ export function UjianScreen() {
           </ol>
           <nav className="ujian-nav" aria-label="Navigasi soal">
             <button type="button" className="button button--secondary" onClick={mundur} disabled={indeks === 0}>Sebelumnya</button>
-            <button type="button" className="button button--secondary" onClick={lanjut} disabled={indeks === soal.length - 1}>Berikutnya</button>
+            <div className={`ujian-save ujian-save--${saveState}`} role="status" aria-live="polite">
+              {saveState === 'menyimpan' && 'Menyimpan…'}
+              {saveState === 'tersimpan' && 'Tersimpan'}
+              {saveState === 'gagal' && 'Belum tersimpan'}
+            </div>
+            {indeks === soal.length - 1 ? (
+              <button type="button" className="button button--primary" onClick={submitManual} disabled={submitting}>
+                {submitting ? 'Mengirim…' : 'Akhiri Ujian'}
+              </button>
+            ) : (
+              <button type="button" className="button button--secondary" onClick={lanjut}>Berikutnya</button>
+            )}
           </nav>
         </section>
         <aside className="ujian-panel" aria-label="Panel ujian">
-          <h2>Navigasi Soal</h2>
+          <div className="ujian-countdown-box" data-urgency={countdownUrgency}>
+            <span>Sisa waktu</span>
+            <strong role="timer" aria-live="off">{sisaTeks}</strong>
+          </div>
+          <div className="ujian-panel__heading">
+            <h2>Navigasi Soal</h2>
+          </div>
           <ol className="ujian-grid">
             {soal.map((s, i) => {
               const dipilih = Boolean(jawaban[s.id])
@@ -367,12 +434,12 @@ export function UjianScreen() {
               if (i === indeks) cls.push('ujian-grid__item--aktif')
               if (ditandaiSoal) cls.push('ujian-grid__item--flag')
               if (dipilih) cls.push('ujian-grid__item--jawab')
-              return <li key={s.id}><button type="button" className={cls.join(' ')} onClick={() => setIndeks(i)} aria-label={`Soal ${i + 1}${ditandaiSoal ? ', ditandai' : ''}${dipilih ? ', terjawab' : ''}`}>{i + 1}</button></li>
+              return <li key={s.id}><button type="button" className={cls.join(' ')} onClick={() => setIndeks(i)} aria-label={`Soal ${i + 1}${ditandaiSoal ? ', di-flag' : ''}${dipilih ? ', terjawab' : ''}`}>{i + 1}</button></li>
             })}
           </ol>
           <dl className="ujian-ringkas">
             <div><dt>Terjawab</dt><dd>{soal.length - belumDijawab}/{soal.length}</dd></div>
-            <div><dt>Ditandai</dt><dd>{ditandai.length}</dd></div>
+            <div><dt>Flag</dt><dd>{ditandai.length}</dd></div>
           </dl>
           <button type="button" className="button button--primary ujian-submit" onClick={submitManual} disabled={submitting}>
             {submitting ? 'Mengirim…' : 'Akhiri Ujian'}
