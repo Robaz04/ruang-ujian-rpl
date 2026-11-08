@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { motion } from 'motion/react'
 import { supabaseBrowser } from '@/lib/supabase-browser'
 import { useServerClock } from '@/features/ujian/use-server-clock'
 import { AnimatedText } from '@/components/ui/animated-text'
@@ -96,7 +97,18 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
           <h1 id="landing-hero-title">
             <AnimatedText text="Selamat datang," className="inline-block" animationType="letters" />
             {status?.mhs.nama && (
-              <span className="landing__hero-name">{status.mhs.nama}</span>
+              <motion.span
+                className="landing__hero-name"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.6,
+                  delay: 0.65,
+                  ease: [0.25, 0.1, 0.25, 1] as const,
+                }}
+              >
+                {status.mhs.nama}
+              </motion.span>
             )}
           </h1>
           <p className="landing__lead">
@@ -113,9 +125,6 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
           <div className="landing__status-row" aria-live="polite">
             {status ? (
               <>
-                <span className={`landing__badge landing__badge--${berjalan ? 'jalan' : selesai ? 'selesai' : 'tunggu'}`}>
-                  {selesai ? 'Selesai' : terkunci ? 'Terkunci' : berjalan ? 'Sedang Berlangsung' : 'Belum Dimulai'}
-                </span>
                 {berjalan && sisaTeks !== null && (
                   <span className="landing__countdown" role="timer" aria-label={`Sisa waktu ${sisaTeks}`}>
                     Sisa waktu <strong>{sisaTeks}</strong>
