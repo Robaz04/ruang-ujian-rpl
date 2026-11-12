@@ -1,37 +1,41 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Monitor Table
+
+   Tabel duduk langsung di atas sheet (tanpa kartu pembungkus): header baris
+   12px grey sentence case, garis baris 1px satu tingkat di bawah edge kartu,
+   angka rata kanan dengan tabular figures.
    ───────────────────────────────────────────────────────────────────────────── */
 .monitor-table {
-  margin-top: 32px;
+  margin-top: 16px;
 }
 
 .monitor-table__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   gap: 16px;
 }
 
 .monitor-table__header h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.02em;
 }
 
 .monitor-table__controls {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
 }
 
 .monitor-table__filter,
 .monitor-table__search {
-  padding: 8px 12px;
-  font-size: 14px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control);
   border-radius: 8px;
   color: var(--ink);
   outline: none;
@@ -39,24 +43,22 @@
 }
 
 .monitor-table__filter {
-  min-width: 160px;
+  min-width: 150px;
 }
 
 .monitor-table__search {
-  min-width: 240px;
+  min-width: 220px;
 }
 
-.monitor-table__filter:focus,
-.monitor-table__search:focus {
+.monitor-table__filter:focus-visible,
+.monitor-table__search:focus-visible {
   border-color: var(--focus);
-  box-shadow: 0 0 0 3px rgba(36, 91, 158, 0.12);
+  outline: 3px solid rgb(99 152 214 / 24%);
+  outline-offset: 1px;
 }
 
 .monitor-table__wrapper {
   overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
 }
 
 .monitor-table__table {
@@ -65,24 +67,19 @@
   font-size: 14px;
 }
 
-.monitor-table__table thead {
-  background: var(--surface-muted);
-}
-
 .monitor-table__table th {
-  padding: 12px 16px;
+  padding: 10px 16px;
   text-align: left;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-muted);
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  border-bottom: 1px solid var(--card-edge);
+  white-space: nowrap;
 }
 
 .monitor-table__table td {
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--row-rule);
   color: var(--ink);
 }
 
@@ -90,8 +87,19 @@
   border-bottom: none;
 }
 
-.monitor-table__table tbody tr:hover {
-  background: var(--control-soft);
+.monitor-table__npm {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  width: 150px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.monitor-table__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .monitor-table__empty {
@@ -100,39 +108,36 @@
   padding: 32px 16px !important;
 }
 
-/* Monitor badges */
+/* Monitor badges: pale pair per status */
 .monitor-badge {
   display: inline-block;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
-.monitor-badge--belum {
-  background: rgba(100, 100, 100, 0.1);
-  color: var(--ink-muted);
+.monitor-badge--belum_mulai,
+.monitor-badge--selesai {
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
 }
 
 .monitor-badge--mengerjakan {
-  background: rgba(23, 107, 69, 0.1);
-  color: var(--success);
+  background: var(--pill-positive-bg);
+  color: var(--pill-positive-ink);
 }
 
 .monitor-badge--terkunci {
-  background: rgba(180, 35, 24, 0.1);
-  color: var(--danger);
-}
-
-.monitor-badge--selesai {
-  background: rgba(36, 91, 158, 0.1);
-  color: var(--focus);
+  background: var(--pill-danger-bg);
+  color: var(--pill-danger-ink);
 }
 
 .monitor-badge--pelanggaran {
-  background: rgba(138, 82, 0, 0.1);
-  color: var(--warning);
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
 }
 
 /* Kode bypass */
@@ -151,52 +156,51 @@
 
 .monitor-kode__value {
   display: inline-block;
-  padding: 4px 8px;
-  font-family: 'Courier New', monospace;
-  font-size: 15px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  background: var(--control-soft);
-  border: 1px solid var(--border);
+  letter-spacing: 0.08em;
+  background: var(--canvas);
+  border: 1px solid var(--control);
   border-radius: 6px;
   color: var(--ink);
 }
 
 .monitor-kode__timer-pill {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  font-family: 'Courier New', monospace;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(36, 91, 158, 0.15);
-  color: var(--focus);
+  font-family: var(--font-mono);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
   white-space: nowrap;
 }
 
 .monitor-kode__timer-pill--warning {
-  background: rgba(138, 82, 0, 0.15);
-  color: var(--warning);
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
 }
 
 .monitor-kode__timer-pill--danger {
-  background: rgba(180, 35, 24, 0.15);
-  color: var(--danger);
+  background: var(--pill-danger-bg);
+  color: var(--pill-danger-ink);
   animation: pulse 1s infinite alternate;
 }
 
 .monitor-kode__bar-track {
   width: 100%;
-  height: 4px;
+  height: 6px;
   background: var(--surface-muted);
-  border-radius: 2px;
+  border-radius: 999px;
   overflow: hidden;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .monitor-kode__bar-fill {
   height: 100%;
   background: var(--focus);
-  border-radius: 2px;
+  border-radius: 999px;
   transition: width 0.3s ease, background-color 0.3s ease;
 }
 

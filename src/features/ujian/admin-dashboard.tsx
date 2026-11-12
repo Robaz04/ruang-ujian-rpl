@@ -84,6 +84,12 @@ export function AdminDashboard({ admin }: { admin: AdminProfile }) {
     finally { setBusy(false) }
   }
   const sisa = sisaMs == null ? '—' : `${Math.floor(sisaMs / 60_000).toString().padStart(2, '0')}:${Math.floor((sisaMs % 60_000) / 1000).toString().padStart(2, '0')}`
+  const statusLabels: Record<string, string> = {
+    BELUM_MULAI: 'Belum mulai',
+    MENGERJAKAN: 'Mengerjakan',
+    TERKUNCI: 'Terkunci',
+    SELESAI: 'Selesai',
+  }
   return (
     <>
       <AdminSidebar admin={admin} />
@@ -94,22 +100,42 @@ export function AdminDashboard({ admin }: { admin: AdminProfile }) {
             <p>Kontrol siklus ujian Ruang Ujian RPL.</p>
           </div>
         </header>
-        {error && <p className="login-form__error" role="alert">{error}</p>}
+        {error && <p className="admin-dashboard__error" role="alert">{error}</p>}
         <section aria-label="Kontrol ujian" className="dashboard-controls">
           <div className="dashboard-controls__status">
             <span>Status</span>
-            <strong>{monitor?.config.status ?? <span className="skeleton skeleton--badge" style={{ display: 'inline-block', height: '24px', width: '100px', verticalAlign: 'middle' }} />}</strong>
+            <strong>
+              {monitor ? (
+                <span className="dashboard-status" data-status={monitor.config.status}>
+                  {monitor.config.status.replace('_', ' ')}
+                </span>
+              ) : (
+                <span className="skeleton skeleton--badge" style={{ display: 'inline-block', height: '24px', width: '100px', verticalAlign: 'middle' }} />
+              )}
+            </strong>
             <span>Sisa waktu</span>
             <strong className="dashboard-time">{sisa}</strong>
           </div>
           <div className="dashboard-actions">
-            <label htmlFor="exam-duration">Durasi awal (menit)</label><input id="exam-duration" min={1} onChange={(event) => setDuration(Number(event.target.value))} type="number" value={duration} />
-            <button className="button button--primary" disabled={busy || monitor?.config.status === 'BERJALAN' || !Number.isInteger(duration) || duration < 1} onClick={() => void action('/api/admin/start', { durasi_menit: duration })} type="button">Mulai ujian</button>
-            <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void action('/api/admin/extend', { menit: 5 })} type="button">Tambah 5 menit</button>
-            <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void action('/api/admin/extend', { menit: 10 })} type="button">Tambah 10 menit</button>
-            <label htmlFor="extend-minutes">Tambahan (menit)</label><input id="extend-minutes" min={1} onChange={(event) => setCustom(Number(event.target.value))} type="number" value={custom} />
-            <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN' || !Number.isInteger(custom) || custom < 1} onClick={() => void action('/api/admin/extend', { menit: custom })} type="button">Tambah waktu</button>
-            <button className="button button--danger" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void stopUjian()} type="button">Hentikan ujian</button>
+            <div className="dashboard-actions__group">
+              <span className="dashboard-actions__group-label">Mulai ujian</span>
+              <div className="dashboard-actions__row">
+                <label htmlFor="exam-duration">Durasi (menit)</label>
+                <input id="exam-duration" min={1} onChange={(event) => setDuration(Number(event.target.value))} type="number" value={duration} />
+                <button className="button button--primary" disabled={busy || monitor?.config.status === 'BERJALAN' || !Number.isInteger(duration) || duration < 1} onClick={() => void action('/api/admin/start', { durasi_menit: duration })} type="button">Mulai ujian</button>
+              </div>
+            </div>
+            <div className="dashboard-actions__group">
+              <span className="dashboard-actions__group-label">Perpanjang waktu</span>
+              <div className="dashboard-actions__row">
+                <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void action('/api/admin/extend', { menit: 5 })} type="button">Tambah 5 menit</button>
+                <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void action('/api/admin/extend', { menit: 10 })} type="button">Tambah 10 menit</button>
+                <label htmlFor="extend-minutes">Tambahan (menit)</label>
+                <input id="extend-minutes" min={1} onChange={(event) => setCustom(Number(event.target.value))} type="number" value={custom} />
+                <button className="button button--secondary" disabled={busy || monitor?.config.status !== 'BERJALAN' || !Number.isInteger(custom) || custom < 1} onClick={() => void action('/api/admin/extend', { menit: custom })} type="button">Tambah waktu</button>
+              </div>
+            </div>
+            <button className="button button--danger dashboard-actions__stop" disabled={busy || monitor?.config.status !== 'BERJALAN'} onClick={() => void stopUjian()} type="button">Hentikan ujian</button>
           </div>
         </section>
         <section aria-labelledby="counts-title" className="dashboard-counts">
@@ -117,7 +143,7 @@ export function AdminDashboard({ admin }: { admin: AdminProfile }) {
           <dl>
             {['BELUM_MULAI', 'MENGERJAKAN', 'TERKUNCI', 'SELESAI'].map((key) => (
               <div key={key}>
-                <dt>{key.replace('_', ' ')}</dt>
+                <dt>{statusLabels[key] ?? key}</dt>
                 <dd>
                   {monitor?.summary ? (
                     monitor.summary[key] ?? 0

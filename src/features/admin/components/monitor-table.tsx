@@ -193,12 +193,12 @@ export function MonitorTable({ mahasiswa, onRefresh }: MonitorTableProps) {
         <table className="monitor-table__table">
           <thead>
             <tr>
-              <th>NPM</th>
+              <th className="monitor-table__npm">NPM</th>
               <th>Nama</th>
               <th>Status</th>
-              <th>Pelanggaran</th>
+              <th className="monitor-table__num">Pelanggaran</th>
               <th>Kode Bypass</th>
-              <th>Aksi</th>
+              <th className="monitor-table__num">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -211,14 +211,14 @@ export function MonitorTable({ mahasiswa, onRefresh }: MonitorTableProps) {
             ) : (
               filtered.map((mhs) => (
                 <tr key={mhs.npm}>
-                  <td>{mhs.npm}</td>
+                  <td className="monitor-table__npm">{mhs.npm}</td>
                   <td>{mhs.nama}</td>
                   <td>
                     <span className={`monitor-badge monitor-badge--${mhs.status.toLowerCase()}`}>
                       {mhs.status.replace("_", " ")}
                     </span>
                   </td>
-                  <td>
+                  <td className="monitor-table__num">
                     {mhs.pelanggaran > 0 ? (
                       <span className="monitor-badge monitor-badge--pelanggaran">
                         {mhs.pelanggaran}

@@ -1,56 +1,71 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Rekap Nilai
-   ───────────────────────────────────────────────────────────────────────────── */
-.rekap-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 32px 24px;
-}
 
+   Shell (sheet) diatur oleh admin-sidebar.css. File ini hanya mengatur isi
+   halaman: header, tabel tanpa kartu pembungkus, dan state kosong.
+   ───────────────────────────────────────────────────────────────────────────── */
 .rekap-page__header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   gap: 16px;
 }
 
 .rekap-page__header h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
+  margin: 0;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .rekap-page__header p {
-  margin: 0;
+  margin: 4px 0 0;
   color: var(--ink-muted);
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rekap-page__export {
+  margin-top: 14px;
 }
 
 .rekap-page__error {
-  padding: 16px;
-  margin-bottom: 24px;
-  background: rgba(180, 35, 24, 0.08);
-  border: 1px solid rgba(180, 35, 24, 0.2);
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  border: 1px solid var(--danger);
   border-radius: 8px;
-  color: var(--danger);
+  background: var(--pill-danger-bg);
+  color: var(--pill-danger-ink);
   font-size: 14px;
+}
+
+.rekap-page__count {
+  margin: 0 0 12px;
+  color: var(--ink-muted);
+  font-size: 13px;
 }
 
 .rekap-page__loading,
 .rekap-page__empty {
-  padding: 48px 24px;
+  padding: 40px 24px;
+  border: 1px dashed var(--control);
+  border-radius: 8px;
   text-align: center;
   color: var(--ink-muted);
   font-size: 15px;
 }
 
+.rekap-page .button {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .rekap-table__wrapper {
   overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
 }
 
 .rekap-table {
@@ -59,24 +74,19 @@
   font-size: 14px;
 }
 
-.rekap-table thead {
-  background: var(--surface-muted);
-}
-
 .rekap-table th {
-  padding: 12px 16px;
+  padding: 10px 16px;
   text-align: left;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-muted);
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  border-bottom: 1px solid var(--card-edge);
+  white-space: nowrap;
 }
 
 .rekap-table td {
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--row-rule);
   color: var(--ink);
 }
 
@@ -84,47 +94,51 @@
   border-bottom: none;
 }
 
-.rekap-table tbody tr:hover {
-  background: var(--control-soft);
+.rekap-table__npm {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  width: 150px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rekap-table__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .rekap-table__skor {
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--success);
 }
 
 .rekap-table__time {
   font-size: 13px;
   color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .rekap-badge {
   display: inline-block;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 .rekap-badge--pelanggaran {
-  background: rgba(138, 82, 0, 0.1);
-  color: var(--warning);
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
 }
 
 @media (max-width: 768px) {
-  .rekap-page {
-    padding: 24px 16px;
-  }
-
   .rekap-page__header {
     flex-direction: column;
     align-items: stretch;
   }
 
   .rekap-page__header h1 {
-    font-size: 24px;
+    font-size: 20px;
   }
 }
