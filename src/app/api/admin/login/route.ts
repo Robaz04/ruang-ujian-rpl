@@ -9,5 +9,5 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'INVALID_CREDENTIALS' }, { status: 401 })
   const result = await loginAdmin(parsed.data.username, parsed.data.password)
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status })
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, admin: result.admin })
 }
