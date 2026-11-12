@@ -1,4 +1,4 @@
-﻿import 'server-only'
+import 'server-only'
 import { randomUUID } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { db } from '@/server/db'
@@ -7,7 +7,7 @@ import { failureUpdate, nextFailureCount } from '@/lib/login-policy'
 
 const DUMMY_PASSWORD_HASH = '$2b$10$wHhQX9M6rJw1oEXVdH4RcuEokxM3tvv7/fdVJhQ51J4k48bFBDi4e'
 
-export type LoginResult = { ok: true } | { ok: false; status: number; error: string }
+export type LoginResult = { ok: true; admin?: { display_name: string | null; code_name: string | null; must_change_password: boolean } } | { ok: false; status: number; error: string }
 
 async function recordFailure(table: 'mahasiswa' | 'admin', identityColumn: 'npm' | 'username', identity: string, failures: number, blockedUntil: string | null) {
   const { error } = await db.from(table).update({ gagal_login: failures, blokir_login_sampai: blockedUntil }).eq(identityColumn, identity)
@@ -53,7 +53,7 @@ export async function loginMahasiswa(npm: string, password: string): Promise<Log
 }
 
 export async function loginAdmin(username: string, password: string): Promise<LoginResult> {
-  const { data: admin, error } = await db.from('admin').select('username,password_hash,gagal_login,blokir_login_sampai').eq('username', username).maybeSingle()
+  const { data: admin, error } = await db.from('admin').select('username,display_name,code_name,must_change_password,password_hash,gagal_login,blokir_login_sampai').eq('username', username).maybeSingle()
   if (error) return { ok: false, status: 500, error: 'INTERNAL_ERROR' }
 
   const now = Date.now()
@@ -77,5 +77,5 @@ export async function loginAdmin(username: string, password: string): Promise<Lo
   if (updateError) return { ok: false, status: 500, error: 'INTERNAL_ERROR' }
   const jwt = await createSessionToken(username, 'admin', sessionToken)
   await setSessionCookie('admin', jwt)
-  return { ok: true }
+  return { ok: true, admin: { display_name: admin.display_name, code_name: admin.code_name, must_change_password: admin.must_change_password } }
 }

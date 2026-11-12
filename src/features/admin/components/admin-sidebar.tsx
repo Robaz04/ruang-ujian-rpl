@@ -58,7 +58,11 @@ function CloseIcon() {
   );
 }
 
-export function AdminSidebar() {
+type AdminSidebarProps = {
+  admin?: { display_name: string | null; code_name: string | null }
+}
+
+export function AdminSidebar({ admin }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { confirm } = useModal();
@@ -112,7 +116,8 @@ export function AdminSidebar() {
             />
             <div className="admin-sidebar__brand-text">
               <span className="admin-sidebar__brand-title">Ruang Ujian</span>
-              <span className="admin-sidebar__badge">ADMIN</span>
+              <span className="admin-sidebar__badge">ASISTEN - {admin?.display_name ?? 'Admin'}</span>
+              {admin?.code_name && <span className="admin-sidebar__badge admin-sidebar__badge--code">CODENAME - {admin.code_name}</span>}
             </div>
           </div>
         </div>

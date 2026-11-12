@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { loginAdminSchema } from "@/types/login";
 
 type LoginError = "INVALID_CREDENTIALS" | "LOGIN_BLOCKED" | "INTERNAL_ERROR" | "NETWORK_ERROR";
-type LoginResponse = { ok?: true; error?: LoginError };
+type LoginResponse = { ok?: true; admin?: { must_change_password: boolean }; error?: LoginError };
 
 const ERROR_COPY: Record<LoginError, string> = {
   INVALID_CREDENTIALS: "Username atau password salah. Periksa kembali data Anda.",

@@ -1,4 +1,4 @@
-﻿import 'server-only'
+import 'server-only'
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose'
 import { cookies } from 'next/headers'
 import { db } from '@/server/db'
@@ -71,7 +71,12 @@ export async function requireMahasiswa() {
 export async function requireAdmin() {
   const payload = await getCookiePayload('admin')
   if (!payload) return null
-  const { data, error } = await db.from('admin').select('username,session_token').eq('username', payload.sub).maybeSingle()
+  const { data, error } = await db.from('admin').select('username,display_name,code_name,must_change_password,session_token').eq('username', payload.sub).maybeSingle()
   if (error || !data || data.session_token !== payload.sessionToken) return null
-  return { username: data.username }
+  return {
+    username: data.username,
+    display_name: data.display_name,
+    code_name: data.code_name,
+    must_change_password: data.must_change_password,
+  }
 }

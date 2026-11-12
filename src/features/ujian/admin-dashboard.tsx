@@ -14,20 +14,38 @@ interface Mahasiswa {
   sisa_blokir_detik?: number | null;
 }
 
-type Monitor = { 
-  config: { status: string; waktu_berakhir: string | null }; 
-  server_now: string; 
+type Monitor = {
+  config: { status: string; waktu_berakhir: string | null };
+  server_now: string;
   summary: Record<string, number>;
   mahasiswa: Mahasiswa[];
 }
-export function AdminDashboard() {
+interface AdminProfile {
+  username: string
+  display_name: string | null
+  code_name: string | null
+  must_change_password: boolean
+}
+
+export function AdminDashboard({ admin }: { admin: AdminProfile }) {
   const [monitor, setMonitor] = useState<Monitor | null>(null)
   const [duration, setDuration] = useState(60)
   const [custom, setCustom] = useState(5)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { sisaMs, sync: syncClock } = useServerClock(monitor ? { status: monitor.config.status, server_now: monitor.server_now, waktu_berakhir: monitor.config.waktu_berakhir } : null, true, '/api/admin/monitor', false)
-  const { confirm } = useModal()
+  const { confirm, alert } = useModal()
+  useEffect(() => {
+    if (!admin.must_change_password) return
+    void alert({
+      title: 'Ganti password awal',
+      message: 'Silakan ganti password Anda segera untuk menjaga keamanan akun. Anda bisa melakukannya sekarang atau nanti.',
+      actionLabel: 'Ganti Password',
+      actionHref: '/admin/ganti-password',
+      okLabel: 'Nanti',
+    })
+  }, [admin.must_change_password, alert])
+
   async function stopUjian() {
     const dikonfirmasi = await confirm({
       title: 'Hentikan ujian?',
@@ -68,9 +86,14 @@ export function AdminDashboard() {
   const sisa = sisaMs == null ? '—' : `${Math.floor(sisaMs / 60_000).toString().padStart(2, '0')}:${Math.floor((sisaMs % 60_000) / 1000).toString().padStart(2, '0')}`
   return (
     <>
-      <AdminSidebar />
+      <AdminSidebar admin={admin} />
       <main className="admin-dashboard">
-        <header className="admin-dashboard__header"><div><h1>Dashboard ujian</h1><p>Kontrol siklus ujian Ruang Ujian RPL.</p></div></header>
+        <header className="admin-dashboard__header">
+          <div>
+            <h1>Dashboard ujian</h1>
+            <p>Kontrol siklus ujian Ruang Ujian RPL.</p>
+          </div>
+        </header>
         {error && <p className="login-form__error" role="alert">{error}</p>}
         <section aria-label="Kontrol ujian" className="dashboard-controls">
           <div className="dashboard-controls__status">

@@ -1,4 +1,4 @@
-﻿import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { loginAdmin, loginMahasiswa } from "@/server/login";
@@ -27,6 +27,9 @@ type Student = {
 
 type Admin = {
   username: string;
+  display_name: string | null;
+  code_name: string | null;
+  must_change_password: boolean;
   password_hash: string;
   gagal_login: number;
   blokir_login_sampai: string | null;
@@ -83,6 +86,9 @@ function studentFixture(status_mhs = "BELUM_MULAI"): Student {
 function adminFixture(): Admin {
   return {
     username: "admin",
+    display_name: "Admin",
+    code_name: "ADM",
+    must_change_password: true,
     password_hash: passwordHash,
     gagal_login: 0,
     blokir_login_sampai: null,
@@ -106,7 +112,10 @@ describe("login handlers", () => {
     expect(mocks.auth.setSessionCookie).toHaveBeenCalledWith("mahasiswa", "signed-jwt");
 
     const adminState = makeDatabaseFixture(undefined, adminFixture());
-    expect(await loginAdmin("admin", "correct-password")).toEqual({ ok: true });
+    await expect(loginAdmin("admin", "correct-password")).resolves.toEqual({
+      ok: true,
+      admin: { display_name: "Admin", code_name: "ADM", must_change_password: true },
+    });
     expect(adminState.admin?.session_token).toBe("12345678-1234-1234-1234-123456789012");
     expect(mocks.auth.setSessionCookie).toHaveBeenLastCalledWith("admin", "signed-jwt");
   });

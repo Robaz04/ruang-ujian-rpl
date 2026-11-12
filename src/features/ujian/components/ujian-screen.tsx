@@ -418,33 +418,35 @@ export function UjianScreen() {
             )}
           </nav>
         </section>
-        <aside className="ujian-panel" aria-label="Panel ujian">
+        <div className="ujian-sidebar">
           <div className="ujian-countdown-box" data-urgency={countdownUrgency}>
             <span>Sisa waktu</span>
             <strong role="timer" aria-live="off">{sisaTeks}</strong>
           </div>
-          <div className="ujian-panel__heading">
-            <h2>Navigasi Soal</h2>
-          </div>
-          <ol className="ujian-grid">
-            {soal.map((s, i) => {
-              const dipilih = Boolean(jawaban[s.id])
-              const ditandaiSoal = ditandai.includes(s.id)
-              const cls = ['ujian-grid__item']
-              if (i === indeks) cls.push('ujian-grid__item--aktif')
-              if (ditandaiSoal) cls.push('ujian-grid__item--flag')
-              if (dipilih) cls.push('ujian-grid__item--jawab')
-              return <li key={s.id}><button type="button" className={cls.join(' ')} onClick={() => setIndeks(i)} aria-label={`Soal ${i + 1}${ditandaiSoal ? ', di-flag' : ''}${dipilih ? ', terjawab' : ''}`}>{i + 1}</button></li>
-            })}
-          </ol>
-          <dl className="ujian-ringkas">
-            <div><dt>Terjawab</dt><dd>{soal.length - belumDijawab}/{soal.length}</dd></div>
-            <div><dt>Flag</dt><dd>{ditandai.length}</dd></div>
-          </dl>
-          <button type="button" className="button button--primary ujian-submit" onClick={submitManual} disabled={submitting}>
-            {submitting ? 'Mengirim…' : 'Akhiri Ujian'}
-          </button>
-        </aside>
+          <aside className="ujian-panel" aria-label="Panel ujian">
+            <div className="ujian-panel__heading">
+              <h2>Navigasi Soal</h2>
+            </div>
+            <ol className="ujian-grid">
+              {soal.map((s, i) => {
+                const dipilih = Boolean(jawaban[s.id])
+                const ditandaiSoal = ditandai.includes(s.id)
+                const cls = ['ujian-grid__item']
+                if (i === indeks) cls.push('ujian-grid__item--aktif')
+                if (ditandaiSoal) cls.push('ujian-grid__item--flag')
+                if (dipilih) cls.push('ujian-grid__item--jawab')
+                return <li key={s.id}><button type="button" className={cls.join(' ')} onClick={() => setIndeks(i)} aria-label={`Soal ${i + 1}${ditandaiSoal ? ', di-flag' : ''}${dipilih ? ', terjawab' : ''}`}>{i + 1}</button></li>
+              })}
+            </ol>
+            <dl className="ujian-ringkas">
+              <div><dt>Terjawab</dt><dd>{soal.length - belumDijawab}/{soal.length}</dd></div>
+              <div><dt>Flag</dt><dd>{ditandai.length}</dd></div>
+            </dl>
+            <button type="button" className="button button--primary ujian-submit" onClick={submitManual} disabled={submitting}>
+              {submitting ? 'Mengirim…' : 'Akhiri Ujian'}
+            </button>
+          </aside>
+        </div>
       </div>
     </main>
   )

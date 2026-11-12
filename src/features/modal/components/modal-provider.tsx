@@ -13,6 +13,8 @@ type AlertOptions = {
   title: string;
   message: ReactNode;
   okLabel?: string;
+  actionLabel?: string;
+  actionHref?: string;
 };
 
 type PromiseHandle = {
@@ -67,7 +69,19 @@ export function ModalProvider({ children }: { children: ReactNode }) {
       {open && (
         <div className="app-modal" role="dialog" aria-modal="true">
           <div className="app-modal__backdrop" onClick={() => close()} />
-          <div className="app-modal__panel">
+          <div className={`app-modal__panel${open.kind === "alert" && open.options.actionHref ? " app-modal__panel--action-alert" : ""}`}>
+            {open.kind === "alert" && open.options.actionHref && (
+              <button
+                type="button"
+                className="app-modal__close"
+                aria-label="Tutup pengingat"
+                onClick={() => { open.resolve(); setOpen(null); }}
+              >
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            )}
             <h2 className="app-modal__title">{open.options.title}</h2>
             <div className="app-modal__body">{open.options.message}</div>
             <div className="app-modal__actions">
@@ -89,13 +103,19 @@ export function ModalProvider({ children }: { children: ReactNode }) {
                   </button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  className="button button--primary"
-                  onClick={() => { open.resolve(); setOpen(null); }}
-                >
-                  {open.options.okLabel ?? "OK"}
-                </button>
+                open.options.actionLabel && open.options.actionHref ? (
+                  <a className="button button--primary app-modal__action-link" href={open.options.actionHref} onClick={() => { open.resolve(); setOpen(null); }}>
+                    {open.options.actionLabel}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className="button button--primary"
+                    onClick={() => { open.resolve(); setOpen(null); }}
+                  >
+                    {open.options.okLabel ?? "OK"}
+                  </button>
+                )
               )}
             </div>
           </div>
