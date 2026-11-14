@@ -17,15 +17,15 @@
   flex-direction: column;
   padding: 20px 16px 16px;
   z-index: 45;
-  transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1), transform 220ms ease;
+  overflow-x: hidden;
+  transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1), padding 280ms cubic-bezier(0.4, 0, 0.2, 1), transform 220ms ease;
 }
 
 /* Prevent flash on initial load */
-.admin-sidebar--prehydrate {
-  transition: none !important;
-}
-
-.admin-sidebar--prehydrate * {
+.admin-sidebar--prehydrate,
+.admin-sidebar--prehydrate *,
+body:has(.admin-sidebar--prehydrate) .admin-dashboard,
+body:has(.admin-sidebar--prehydrate) .rekap-page {
   transition: none !important;
 }
 
@@ -33,6 +33,40 @@
 html.admin-sidebar-collapsed-init .admin-sidebar {
   width: 64px;
   padding: 20px 8px 16px;
+}
+
+html.admin-sidebar-collapsed-init .admin-sidebar,
+html.admin-sidebar-collapsed-init .admin-sidebar *,
+html.admin-sidebar-collapsed-init .admin-dashboard,
+html.admin-sidebar-collapsed-init .rekap-page {
+  transition: none !important;
+}
+
+html.admin-sidebar-collapsed-init .admin-sidebar__brand-text,
+html.admin-sidebar-collapsed-init .admin-sidebar__admin-text,
+html.admin-sidebar-collapsed-init .admin-sidebar__section-title,
+html.admin-sidebar-collapsed-init .admin-sidebar__link span,
+html.admin-sidebar-collapsed-init .admin-sidebar__system-status,
+html.admin-sidebar-collapsed-init .admin-sidebar__tool span,
+html.admin-sidebar-collapsed-init .admin-sidebar__collapse-toggle--brand {
+  display: none !important;
+}
+
+html.admin-sidebar-collapsed-init .admin-sidebar__brand {
+  justify-content: center !important;
+  padding: 0 0 14px !important;
+}
+
+html.admin-sidebar-collapsed-init .admin-sidebar__admin {
+  justify-content: center !important;
+  padding: 9px 0 !important;
+}
+
+html.admin-sidebar-collapsed-init .admin-sidebar__link,
+html.admin-sidebar-collapsed-init .admin-sidebar__tool {
+  justify-content: center !important;
+  padding: 7px !important;
+  min-height: 40px !important;
 }
 
 .admin-sidebar--collapsed {
@@ -54,6 +88,8 @@ html.admin-sidebar-collapsed-init .admin-sidebar {
   transition: margin-left 280ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+html.admin-sidebar-collapsed-init .admin-dashboard,
+html.admin-sidebar-collapsed-init .rekap-page,
 body:has(.admin-sidebar--collapsed) .admin-dashboard,
 body:has(.admin-sidebar--collapsed) .rekap-page {
   margin-left: calc(64px);
@@ -99,6 +135,8 @@ body:has(.admin-sidebar) .app-controls__button--logout {
 .admin-sidebar--collapsed .admin-sidebar__brand-text {
   opacity: 0;
   visibility: hidden;
+  width: 0;
+  overflow: hidden;
   pointer-events: none;
   transition: opacity 100ms ease, visibility 0ms ease 100ms;
 }
@@ -394,9 +432,12 @@ body:has(.admin-sidebar) .app-controls__button--logout {
 
 /* Toggle at top when collapsed */
 .admin-sidebar__collapse-toggle--top {
+  width: 36px;
+  height: 36px;
   min-height: 36px;
   padding: 7px;
-  margin-bottom: 10px;
+  margin: 0 auto 10px;
+  border-radius: 8px;
   cursor: pointer;
 }
 

@@ -84,7 +84,6 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
 
   // Initialize from localStorage after mount to prevent hydration mismatch
   useEffect(() => {
-    setIsHydrated(true);
     try {
       if (localStorage.getItem("admin-sidebar-collapsed") === "true") {
         setIsCollapsed(true);
@@ -92,6 +91,11 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
     } catch {
       // Storage unavailable or blocked
     }
+    const timer = setTimeout(() => {
+      setIsHydrated(true);
+      document.documentElement.classList.remove("admin-sidebar-collapsed-init");
+    }, 50);
+    return () => clearTimeout(timer);
   }, []);
 
   // Save collapsed state to localStorage
@@ -100,11 +104,6 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
       const newState = !prev;
       try {
         localStorage.setItem("admin-sidebar-collapsed", String(newState));
-        if (newState) {
-          document.documentElement.classList.add("admin-sidebar-collapsed-init");
-        } else {
-          document.documentElement.classList.remove("admin-sidebar-collapsed-init");
-        }
       } catch {
         // Storage unavailable or blocked
       }
