@@ -1,10 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useModal } from "@/features/modal/components/modal-provider";
 import "../styles/admin-sidebar.css";
+
+function ChevronIcon({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {direction === "left" ? (
+        <polyline points="15 18 9 12 15 6" />
+      ) : (
+        <polyline points="9 18 15 12 9 6" />
+      )}
+    </svg>
+  );
+}
 
 function DashboardIcon() {
   return (
@@ -67,6 +79,38 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
   const router = useRouter();
   const { confirm } = useModal();
   const [isOpen, setIsOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Initialize from localStorage after mount to prevent hydration mismatch
+  useEffect(() => {
+    setIsHydrated(true);
+    try {
+      if (localStorage.getItem("admin-sidebar-collapsed") === "true") {
+        setIsCollapsed(true);
+      }
+    } catch {
+      // Storage unavailable or blocked
+    }
+  }, []);
+
+  // Save collapsed state to localStorage
+  const toggleCollapse = () => {
+    setIsCollapsed((prev) => {
+      const newState = !prev;
+      try {
+        localStorage.setItem("admin-sidebar-collapsed", String(newState));
+        if (newState) {
+          document.documentElement.classList.add("admin-sidebar-collapsed-init");
+        } else {
+          document.documentElement.classList.remove("admin-sidebar-collapsed-init");
+        }
+      } catch {
+        // Storage unavailable or blocked
+      }
+      return newState;
+    });
+  };
 
   const isDashboardActive = pathname === "/admin/dashboard";
   const isRekapActive = pathname === "/admin/rekap";
@@ -109,40 +153,80 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
       )}
 
       {/* Sidebar Container */}
-      <aside className={`admin-sidebar ${isOpen ? "admin-sidebar--open" : ""}`}>
+      <aside
+        className={`admin-sidebar ${isOpen ? "admin-sidebar--open" : ""} ${isCollapsed ? "admin-sidebar--collapsed" : ""} ${!isHydrated ? "admin-sidebar--prehydrate" : ""}`}
+        data-collapsed={isCollapsed}
+        suppressHydrationWarning
+      >
+        {/* Toggle button - shown on hover when expanded, always visible when collapsed */}
+        {isCollapsed ? (
+          <button
+            type="button"
+            className="admin-sidebar__collapse-toggle admin-sidebar__collapse-toggle--top"
+            onClick={toggleCollapse}
+            aria-label="Perluas sidebar"
+            title="Perluas sidebar"
+          >
+            <ChevronIcon direction="right" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="admin-sidebar__collapse-toggle admin-sidebar__collapse-toggle--brand"
+            onClick={toggleCollapse}
+            aria-label="Ciutkan sidebar"
+            title="Ciutkan sidebar"
+          >
+            <ChevronIcon direction="left" />
+          </button>
+        )}
+
         <div className="admin-sidebar__brand">
           <img
             src="/logo/ti_unpad.png"
             alt="Logo Teknik Informatika Unpad"
             className="admin-sidebar__logo"
           />
-          <div className="admin-sidebar__brand-text">
-            <span className="admin-sidebar__brand-title">Ruang Ujian</span>
-            <span className="admin-sidebar__brand-sub">Dashboard Asisten</span>
-          </div>
+          {!isCollapsed && (
+            <div className="admin-sidebar__brand-text">
+              <span className="admin-sidebar__brand-title">Ruang Ujian</span>
+              <span className="admin-sidebar__brand-sub">Dashboard Asisten</span>
+            </div>
+          )}
         </div>
 
-        <div className="admin-sidebar__admin">
-          <span className="admin-sidebar__admin-avatar" aria-hidden="true">
-            {displayName.charAt(0).toUpperCase()}
-          </span>
-          <div className="admin-sidebar__admin-text">
-            <span className="admin-sidebar__admin-name">{displayName}</span>
-            <span className="admin-sidebar__admin-meta">{metaLine}</span>
+        {!isCollapsed && (
+          <div className="admin-sidebar__admin">
+            <span className="admin-sidebar__admin-avatar" aria-hidden="true">
+              {displayName.charAt(0).toUpperCase()}
+            </span>
+            <div className="admin-sidebar__admin-text">
+              <span className="admin-sidebar__admin-name">{displayName}</span>
+              <span className="admin-sidebar__admin-meta">{metaLine}</span>
+            </div>
           </div>
-        </div>
+        )}
+
+        {isCollapsed && (
+          <div className="admin-sidebar__admin-collapsed">
+            <span className="admin-sidebar__admin-avatar" aria-hidden="true" title={displayName}>
+              {displayName.charAt(0).toUpperCase()}
+            </span>
+          </div>
+        )}
 
         <nav className="admin-sidebar__nav" aria-label="Navigasi admin">
-          <p className="admin-sidebar__section-title">Menu</p>
+          {!isCollapsed && <p className="admin-sidebar__section-title">Menu</p>}
           <ul className="admin-sidebar__menu">
             <li>
               <Link
                 href="/admin/dashboard"
                 className={`admin-sidebar__link ${isDashboardActive ? "admin-sidebar__link--active" : ""}`}
                 onClick={() => setIsOpen(false)}
+                title={isCollapsed ? "Dashboard ujian" : undefined}
               >
                 <DashboardIcon />
-                <span>Dashboard ujian</span>
+                {!isCollapsed && <span>Dashboard ujian</span>}
               </Link>
             </li>
             <li>
@@ -150,25 +234,29 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
                 href="/admin/rekap"
                 className={`admin-sidebar__link ${isRekapActive ? "admin-sidebar__link--active" : ""}`}
                 onClick={() => setIsOpen(false)}
+                title={isCollapsed ? "Rekap nilai" : undefined}
               >
                 <RekapIcon />
-                <span>Rekap nilai</span>
+                {!isCollapsed && <span>Rekap nilai</span>}
               </Link>
             </li>
           </ul>
         </nav>
 
         <div className="admin-sidebar__footer">
-          <div className="admin-sidebar__system-status">
-            <span>Software Engineering 2026</span>
-          </div>
+          {!isCollapsed && (
+            <div className="admin-sidebar__system-status">
+              <span>Software Engineering 2026</span>
+            </div>
+          )}
           <button
             type="button"
             className="admin-sidebar__tool admin-sidebar__tool--logout"
             onClick={() => void handleLogout()}
+            title={isCollapsed ? "Keluar" : undefined}
           >
             <LogoutIcon />
-            <span>Keluar</span>
+            {!isCollapsed && <span>Keluar</span>}
           </button>
         </div>
       </aside>

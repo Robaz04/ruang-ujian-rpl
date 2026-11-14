@@ -283,6 +283,7 @@ input {
 .login-form {
   display: grid;
   gap: 18px;
+  margin-top: 20px;
 }
 
 .login-form__field {
@@ -519,19 +520,89 @@ input {
   background: color-mix(in srgb, var(--warning) 12%, var(--surface));
 }
 
-.admin-password-reminder h2 { margin: 0; font-size: 17px; }
-.admin-password-reminder p { margin: 6px 0 0; color: var(--ink-muted); }
-.admin-password-reminder__actions { display: flex; align-items: center; gap: 12px; }
-.admin-password-reminder__dismiss { border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; padding: 10px; }
-.admin-password-page { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--canvas); color: var(--ink); }
-.admin-password-panel { width: min(100%, 480px); padding: 28px; border: 1px solid var(--border); background: var(--surface); }
-.admin-password-panel h1 { margin: 20px 0 0; font-size: 26px; }
-.admin-password-panel > p { color: var(--ink-muted); }
-.admin-password-back { color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
-.admin-password-success { color: var(--success); }
+.admin-password-reminder h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.admin-password-reminder p {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+}
+
+.admin-password-reminder__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-password-reminder__dismiss {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 10px;
+}
+
+.admin-password-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.admin-password-panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 480px);
+  padding: 34px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 32%);
+}
+
+.admin-password-panel h1 {
+  margin: 20px 0 0;
+  font-size: 26px;
+}
+
+.admin-password-panel>p {
+  color: var(--ink-muted);
+}
+
+.admin-password-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.admin-password-back:hover {
+  color: var(--ink);
+  transform: translateX(4px);
+}
+
+.admin-password-success {
+  color: var(--success);
+}
+
 @media (max-width: 640px) {
-  .admin-password-reminder { align-items: stretch; flex-direction: column; }
-  .admin-password-reminder__actions { flex-wrap: wrap; }
+  .admin-password-reminder {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-password-reminder__actions {
+    flex-wrap: wrap;
+  }
 }
 
 .dashboard-controls,
@@ -694,6 +765,7 @@ input {
 }
 
 @media (max-width: 680px) {
+
   .dashboard-controls,
   .dashboard-counts {
     padding: 16px;
@@ -858,10 +930,23 @@ input {
   cursor: pointer;
 }
 
-.app-modal__close:hover { background: var(--surface-muted); color: var(--ink); }
-.app-modal__close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.app-modal__panel--action-alert .app-modal__actions { justify-content: center; }
-.app-modal__panel--action-alert .app-modal__action-link { min-width: 190px; }
+.app-modal__close:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.app-modal__close:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app-modal__panel--action-alert .app-modal__actions {
+  justify-content: center;
+}
+
+.app-modal__panel--action-alert .app-modal__action-link {
+  min-width: 190px;
+}
 
 @keyframes modal-in {
   from {

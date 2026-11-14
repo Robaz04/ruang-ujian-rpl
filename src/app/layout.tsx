@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('ruang-ujian-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('ruang-ujian-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();(function(){try{var c=localStorage.getItem('admin-sidebar-collapsed');if(c==='true'){document.documentElement.classList.add('admin-sidebar-collapsed-init')}}catch(e){}})()`,
           }}
         />
       </head>

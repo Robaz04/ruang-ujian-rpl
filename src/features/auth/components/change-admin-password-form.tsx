@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { LoginWebGLBackground } from '@/features/auth/components/login-webgl-background'
 
 export function ChangeAdminPasswordForm() {
   const router = useRouter()
@@ -54,9 +55,10 @@ export function ChangeAdminPasswordForm() {
 
   return (
     <main className="admin-password-page">
+      <LoginWebGLBackground />
       <section className="admin-password-panel" aria-labelledby="admin-password-title">
         <a className="admin-password-back" href="/admin/dashboard">← Kembali ke dashboard</a>
-        <h1 id="admin-password-title">Ganti password</h1>
+        <h1 id="admin-password-title">Ganti Password</h1>
         <p>Gunakan password baru minimal 8 karakter.</p>
         <form className="login-form" onSubmit={submit}>
           <div className="login-form__field">
