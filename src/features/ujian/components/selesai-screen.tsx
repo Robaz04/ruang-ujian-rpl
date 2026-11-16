@@ -1,6 +1,5 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { ActionButton, BackButton } from '@/components/ui/action-button'
 
 type StatusData = {
@@ -141,7 +140,7 @@ export function SelesaiScreen() {
               Ujian Anda masih berjalan dan belum diselesaikan. Status sesi Anda saat ini <strong>{status?.mhs.status_mhs === 'TERKUNCI' ? 'Terkunci' : 'Aktif'}</strong> karena meninggalkan halaman ujian.
             </p>
             <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'var(--ink-muted)' }}>
-              Silakan kembali ke ruang ujian dan mintalah kode bypass kepada asisten pengawas jika sesi terkunci.
+              Silakan kembali ke ruang ujian dan mintalah kode bypass kepada asisten praktikum jika sesi terkunci.
             </p>
           </div>
 
@@ -158,22 +157,10 @@ export function SelesaiScreen() {
               className="button button--secondary"
               onClick={() => setShowHelp((prev) => !prev)}
             >
-              {showHelp ? 'Tutup Kontak Asisten' : 'Hubungi Asisten / Pengawas'}
+              {showHelp ? 'Tutup Kontak Asisten' : 'Hubungi Asisten Praktikum'}
             </button>
 
-            <Link
-              href="/"
-              style={{
-                textAlign: 'center',
-                fontSize: '13px',
-                color: 'var(--ink-muted)',
-                marginTop: '6px',
-                textDecoration: 'underline',
-                textUnderlineOffset: '3px',
-              }}
-            >
-              Ke Halaman Beranda
-            </Link>
+            <BackButton href="/" label="Ke Halaman Beranda" />
           </div>
 
           {showHelp && (
@@ -188,13 +175,11 @@ export function SelesaiScreen() {
                 lineHeight: 1.5,
               }}
             >
-              <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 600 }}>Informasi Pengawas</h4>
+              <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 600 }}>Informasi Asisten</h4>
               <p style={{ margin: '4px 0', color: 'var(--ink-muted)' }}>
-                1. <strong>Di Ruangan Lab:</strong> Angkat tangan dan panggil pengawas di meja pengawas.
+                Silakan hubungi asisten via discord RPL 2026 atau message discord asisten.
               </p>
-              <p style={{ margin: '4px 0', color: 'var(--ink-muted)' }}>
-                2. <strong>Bila Ujian Daring:</strong> Hubungi asisten melalui WhatsApp grup praktikum resmi.
-              </p>
+
             </div>
           )}
 

@@ -203,7 +203,7 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
             {status ? (
               <>
                 <p>{status.config.status === 'BERJALAN' ? 'Ujian sedang berjalan' : status.config.status === 'SELESAI' ? 'Tidak ada ujian saat ini' : 'Menunggu sesi dibuka'}</p>
-                <span className="landing__card-meta">Sinkron otomatis dengan server</span>
+                <span className="landing__card-meta">Status mengikuti ada sesi ujian atau tidak</span>
               </>
             ) : (
               <>
@@ -230,7 +230,7 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
             <h3>Status Anda</h3>
             {status ? (
               <>
-                <p>{selesai ? 'Sudah mengumpulkan' : terkunci ? 'Terkunci oleh pengawas' : berjalan ? 'Belum mengumpulkan' : 'Belum mulai'}</p>
+                <p>{selesai ? 'Sudah mengumpulkan' : terkunci ? 'Terkunci oleh asisten' : berjalan ? 'Belum mengumpulkan' : 'Belum mulai'}</p>
                 <span className="landing__card-meta">{`Terdaftar sebagai ${status.mhs.nama}`}</span>
               </>
             ) : (
@@ -247,7 +247,8 @@ export function WaitingRoom({ initialStatus = null }: WaitingRoomProps) {
           <ol>
             <li>Gunakan device yang sama selama ujian berlangsung.</li>
             <li>Jangan berpindah tab, meminimalkan, atau menutup halaman ujian, sesi akan terkunci.</li>
-            <li>Jawaban tersimpan otomatis setiap 20 detik, tetap tunggu indikator “Tersimpan” sebelum menutup.</li>
+            <li>Sesi ujian dimulai ketika asisten menekan tombol mulai.</li>
+            <li>Jika terlambat mengerjakan ujian, waktu tetap berjalan otomatis sejak asisten memulai sesi ujian.</li>
             <li>Saat waktu habis, jawaban dikumpulkan otomatis oleh sistem.</li>
             <li>Jika terkunci, segera hubungi asisten.</li>
           </ol>

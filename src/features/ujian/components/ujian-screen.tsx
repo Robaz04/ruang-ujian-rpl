@@ -405,9 +405,9 @@ export function UjianScreen() {
           <nav className="ujian-nav" aria-label="Navigasi soal">
             <button type="button" className="button button--secondary" onClick={mundur} disabled={indeks === 0}>Sebelumnya</button>
             <div className={`ujian-save ujian-save--${saveState}`} role="status" aria-live="polite">
-              {saveState === 'menyimpan' && 'Menyimpan…'}
-              {saveState === 'tersimpan' && 'Tersimpan'}
-              {saveState === 'gagal' && 'Belum tersimpan'}
+              {saveState === 'menyimpan' && 'Saving...'}
+              {saveState === 'tersimpan' && 'Answer Saved'}
+              {saveState === 'gagal' && 'Failed to save'}
             </div>
             {indeks === soal.length - 1 ? (
               <button type="button" className="button button--primary" onClick={submitManual} disabled={submitting}>
