@@ -7,7 +7,7 @@ export default async function Home() {
   const [admin, mahasiswa] = await Promise.all([requireAdmin(), requireMahasiswa()])
 
   if (admin) {
-    redirect('/admin')
+    redirect('/admin/dashboard')
   }
 
   if (!mahasiswa) {

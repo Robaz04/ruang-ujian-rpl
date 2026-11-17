@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname
+  if (path === '/admin') {
+    return NextResponse.redirect(new URL('/admin/dashboard', request.url))
+  }
   if (path.startsWith('/admin') && path !== '/admin/login' && !request.cookies.has('admin_session')) {
     return NextResponse.redirect(new URL('/admin/login', request.url))
   }
