@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.agents
+skills-lock.json
+# Local environment files may contain secrets. Keep all variants ignored except the committed template.
+.env*
+!.env.example
+
+# data mhs
+*mahasiswa*.csv
+*asisten*.csv
+
+.taste-skill
