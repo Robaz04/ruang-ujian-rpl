@@ -1284,6 +1284,8 @@ input {
 }
 
 .ujian-grid__item {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   min-width: 42px;
   min-height: 42px;
@@ -1314,6 +1316,7 @@ input {
 
 .ujian-grid__item--jawab,
 .ujian-grid__item--jawab:hover {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--surface);
 }
@@ -1326,19 +1329,52 @@ input {
   box-shadow: none;
 }
 
+.ujian-grid__item--jawab.ujian-grid__item--flag,
 .ujian-grid__item--jawab.ujian-grid__item--flag:hover {
-  border-color: #d6b84c;
-  background: #fff4bf;
-  color: #594500;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: none;
+}
+
+.ujian-grid__item--jawab.ujian-grid__item--flag.ujian-grid__item--aktif,
+.ujian-grid__item--jawab.ujian-grid__item--flag.ujian-grid__item--aktif:hover {
+  border-color: var(--focus);
+}
+
+.ujian-grid__item--jawab.ujian-grid__item--flag::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 12px solid #f2c94c;
+  border-left: 12px solid transparent;
+  pointer-events: none;
 }
 
 :root[data-theme="dark"] .ujian-grid__item--flag,
 :root[data-theme="dark"] .ujian-grid__item--flag:hover,
-:root[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag,
-:root[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag:hover {
+.app-shell[data-theme="dark"] .ujian-grid__item--flag,
+.app-shell[data-theme="dark"] .ujian-grid__item--flag:hover {
   border-color: #a88a2d;
   background: #352d16;
   color: #f4d976;
+}
+
+:root[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag,
+:root[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag:hover,
+.app-shell[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag,
+.app-shell[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+:root[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag::after,
+.app-shell[data-theme="dark"] .ujian-grid__item--jawab.ujian-grid__item--flag::after {
+  border-top-color: #b47b16;
 }
 
 .ujian-ringkas {
