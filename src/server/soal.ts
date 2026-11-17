@@ -1,4 +1,5 @@
-﻿import { z } from 'zod'
+import 'server-only'
+import { z } from 'zod'
 
 export const PilihanSchema = z.object({ id: z.string().min(1), teks: z.string() })
 export const SoalSchema = z.object({ id: z.string().min(1), pertanyaan: z.string(), pilihan: z.array(PilihanSchema).min(2) })

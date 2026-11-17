@@ -1,8 +1,11 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/server/auth'
 import { db } from '@/server/db'
 import { finalizeAll } from '@/server/finalize'
 import { waktuServer } from '@/server/ujian'
+
+export const maxDuration = 30
+
 export async function POST() {
   if (!await requireAdmin()) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 })
   const now = await waktuServer()

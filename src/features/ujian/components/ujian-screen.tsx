@@ -174,7 +174,7 @@ export function UjianScreen() {
 
   const pilihJawaban = useCallback((idSoal: string, idOpsi: string) => {
     setJawaban((current) => ({ ...current, [idSoal]: idOpsi }))
-  }, [router])
+  }, [])
   const toggleFlag = useCallback(() => {
     const aktif = soal[indeks]
     if (!aktif) return
@@ -270,7 +270,7 @@ export function UjianScreen() {
       console.error('[UjianScreen] Gagal memanggil /buka:', err)
       setErrorKunci('Gagal menghubungi server. Coba lagi.')
     }
-  }, [router])
+  }, [])
 
   // Hook anti-curang: trigger lock saat blur/visibility/pagehide
   useAntiCurang({

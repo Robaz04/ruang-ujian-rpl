@@ -7,6 +7,8 @@ import { db } from '@/server/db'
 // Toleransi submit setelah deadline (BR-06).
 const GRACE_MS = 30_000
 
+export const maxDuration = 30
+
 export async function POST() {
   const mhs = await requireMahasiswa()
   if (!mhs) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 })

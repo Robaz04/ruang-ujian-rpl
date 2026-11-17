@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { requireAdmin, requireMahasiswa } from '@/server/auth'
 import { cekDeadline, waktuServer } from '@/server/ujian'
 
+export const maxDuration = 30
+
 export async function GET() {
   const [admin, mahasiswa] = await Promise.all([requireAdmin(), requireMahasiswa()])
   if (admin || !mahasiswa) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 })

@@ -8,6 +8,8 @@ import { autosaveSchema } from '@/types/api'
 // Batas ukuran payload (BR-13): mencegah banjir data ke DB.
 const MAX_PAYLOAD_BYTES = 64 * 1024
 
+export const maxDuration = 30
+
 export async function PUT(request: Request) {
   const mhs = await requireMahasiswa()
   if (!mhs) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 })

@@ -6,6 +6,8 @@ import { kodeSaatIni } from "@/server/kunci";
 
 const noStore = { headers: { "Cache-Control": "no-store" } };
 
+export const maxDuration = 30;
+
 export async function GET() {
   if (!(await requireAdmin()))
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401, ...noStore });
