@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
 import { fisherYates, mulberry32, soalUntuk } from '@/server/acak'
+import { SOAL } from '@/server/soal'
 
 describe('mulberry32', () => {
   it('menghasilkan deret sama untuk seed sama', () => {
@@ -49,7 +50,7 @@ describe('soalUntuk', () => {
   })
   it('memuat semua soal dengan semua opsi, tanpa kunci jawaban', () => {
     const hasil = soalUntuk(99)
-    expect(hasil).toHaveLength(5)
+    expect(hasil).toHaveLength(SOAL.length)
     const semua = hasil.map((s) => JSON.stringify(s)).join('')
     expect(semua).not.toMatch(/kunci/i)
     for (const soal of hasil) {
