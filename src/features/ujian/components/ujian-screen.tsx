@@ -197,6 +197,9 @@ export function UjianScreen() {
   }, [soal, jawaban, kirim, confirm])
 
   const handleLock = useCallback(async () => {
+    // Jika sedang/sudah mengakhiri ujian, jangan pernah kunci layar
+    if (submitting || fase === 'selesai') return
+
     // Sembunyikan soal seketika sebelum operasi jaringan.
     setTerkunciLokal(true)
     setSoal([])
@@ -223,7 +226,7 @@ export function UjianScreen() {
       }
     }
     // Tetap terkunci lokal; minta mahasiswa menghubungi pengawas jika server tidak terjangkau.
-  }, [snapshot, flush])
+  }, [submitting, fase, snapshot, flush])
 
   const handleUnlock = useCallback(async (kode: string) => {
     setErrorKunci(null)
@@ -273,9 +276,11 @@ export function UjianScreen() {
   }, [])
 
   // Hook anti-curang: trigger lock saat blur/visibility/pagehide
+  const isFinished = fase === 'selesai' || submitting
   useAntiCurang({
-    enabled: fase === 'mengerjakan' && !terkunciLokal,
+    enabled: fase === 'mengerjakan' && !terkunciLokal && !isFinished,
     onLock: handleLock,
+    isFinished,
   })
 
   // Render overlay session invalid
@@ -347,9 +352,6 @@ export function UjianScreen() {
       </main>
     )
   }
-  if (fase === 'terkunci' || terkunciLokal) {
-    return <OverlayTerkunci onUnlock={handleUnlock} error={errorKunci} sisaDetik={sisaBlokir} />
-  }
   if (fase === 'selesai') {
     return (
       <main className="login-screen">
@@ -362,6 +364,9 @@ export function UjianScreen() {
         </section>
       </main>
     )
+  }
+  if (fase === 'terkunci' || terkunciLokal) {
+    return <OverlayTerkunci onUnlock={handleUnlock} error={errorKunci} sisaDetik={sisaBlokir} />
   }
 
   const aktif = soal[indeks]
