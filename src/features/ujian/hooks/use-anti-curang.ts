@@ -5,15 +5,17 @@ import { useEffect, useRef } from "react";
 interface UseAntiCurangOptions {
   enabled: boolean;
   onLock: () => Promise<void> | void;
+  isFinished?: boolean;
 }
 
 /**
  * Hook untuk mendeteksi pelanggaran (blur dengan delay, visibility hidden, pagehide)
  * dan memanggil callback untuk mengunci ujian.
  */
-export function useAntiCurang({ enabled, onLock }: UseAntiCurangOptions) {
+export function useAntiCurang({ enabled, onLock, isFinished = false }: UseAntiCurangOptions) {
   const lockingRef = useRef(false);
   const onLockRef = useRef(onLock);
+  const isFinishedRef = useRef(isFinished);
   const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null); // Menyimpan reference timeout blur
 
   useEffect(() => {
@@ -21,9 +23,16 @@ export function useAntiCurang({ enabled, onLock }: UseAntiCurangOptions) {
   }, [onLock]);
 
   useEffect(() => {
+    isFinishedRef.current = isFinished;
+  }, [isFinished]);
+
+  useEffect(() => {
     if (!enabled) return;
 
     const triggerImmediateLock = () => {
+      // Jika ujian sudah selesai/sedang submit sah, jangan pernah kunci
+      if (isFinishedRef.current) return;
+
       // Jika ada blur timeout yang sedang berjalan, batalkan delay dan langsung eksekusi kunci
       if (blurTimeoutRef.current) {
         clearTimeout(blurTimeoutRef.current);
@@ -70,6 +79,7 @@ export function useAntiCurang({ enabled, onLock }: UseAntiCurangOptions) {
     // 4. Handler untuk BeforeUnload (Dialog Konfirmasi Mencegah Accidental Refresh / Tutup Tab)
     // Menampilkan dialog native browser agar peserta tidak sengaja kehilangan sesi ujian
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isFinishedRef.current) return;
       e.preventDefault();
       e.returnValue = ''; // Memicu prompt konfirmasi browser: "Leave site? Changes you made may not be saved."
       return '';
@@ -77,7 +87,9 @@ export function useAntiCurang({ enabled, onLock }: UseAntiCurangOptions) {
 
     // 5. Handler saat halaman BENAR-BENAR ditinggalkan (Setelah user klik Leave / navigasi final)
     const handlePageNavigation = () => {
-      triggerImmediateLock();
+      if (!isFinishedRef.current) {
+        triggerImmediateLock();
+      }
     };
 
     // 6. Handler untuk memblokir fungsi default tombol Alt
@@ -98,14 +110,10 @@ export function useAntiCurang({ enabled, onLock }: UseAntiCurangOptions) {
 
     // Cleanup listeners saat unmount atau enabled = false
     return () => {
-      // Selalu trigger lock saat cleanup berjalan.
-      // Ini mencakup semua skenario navigasi keluar dari halaman ujian:
-      // - Tombol back browser (SPA popstate)
-      // - Navigasi URL manual
-      // - Unmount komponen akibat routing
-      // Server (/api/ujian/kunci) mengabaikan request jika status bukan MENGERJAKAN,
-      // sehingga call ini aman bahkan jika ujian sudah selesai/sudah terkunci sebelumnya.
-      triggerImmediateLock();
+      // Hanya trigger lock saat unmount JIKA ujian belum selesai secara sah
+      if (!isFinishedRef.current) {
+        triggerImmediateLock();
+      }
 
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
