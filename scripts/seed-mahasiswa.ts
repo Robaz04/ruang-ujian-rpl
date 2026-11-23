@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 
 async function main() {
-  const csvPath = process.argv[2] ?? 'scripts/contoh-mahasiswa.csv'
+  const csvPath = process.argv[2] ?? (await readFile('scripts/mahasiswa.csv', 'utf8').then(() => 'scripts/mahasiswa.csv').catch(() => 'scripts/contoh-mahasiswa.csv'))
   const rows = (await readFile(csvPath, 'utf8')).trim().split(/\r?\n/).slice(1).filter(Boolean)
   const records = rows.map((row) => {
     const [npm, ...name] = row.split(',')
