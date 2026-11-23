@@ -13,7 +13,8 @@
     "seed:mhs": "tsx --env-file=.env scripts/seed-mahasiswa.ts",
     "seed:admin": "tsx --env-file=.env scripts/seed-admin.ts",
     "verify:rls": "tsx --env-file=.env.local scripts/verify-rls.ts",
-    "verify:build": "tsx scripts/cek-bundle.ts"
+    "verify:build": "tsx scripts/cek-bundle.ts",
+    "test:load": "tsx scripts/load-test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
