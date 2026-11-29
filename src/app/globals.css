@@ -1106,7 +1106,56 @@ input {
   margin: 0 0 24px;
   font-size: 19px;
   line-height: 1.6;
-  font-weight: 500;
+  font-weight: 400;
+}
+
+/* Line break kosong antar blok */
+.ujian-pertanyaan__break {
+  display: block;
+  height: 10px;
+}
+
+/* Setiap baris teks biasa tampil block */
+.ujian-pertanyaan__line {
+  display: block;
+}
+
+/* Tabel di dalam pertanyaan */
+.ujian-tabel {
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 15px;
+  font-weight: 400;
+  width: 100%;
+}
+
+.ujian-tabel th,
+.ujian-tabel td {
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  text-align: left;
+}
+
+.ujian-tabel th {
+  background: var(--surface-muted, #f3f4f6);
+  font-weight: 600;
+}
+
+/* List (bullet & numbered) di dalam pertanyaan */
+.ujian-list {
+  margin: 8px 0 8px 22px;
+  padding: 0;
+  line-height: 1.6;
+  font-weight: 400;
+  font-size: 17px;
+}
+
+.ujian-list li {
+  margin-bottom: 4px;
+}
+
+.ujian-list--ol {
+  list-style: decimal;
 }
 
 .ujian-pilihan {

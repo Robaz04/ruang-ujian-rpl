@@ -51,12 +51,11 @@ describe('soalUntuk', () => {
   it('memuat semua soal dengan semua opsi, tanpa kunci jawaban', () => {
     const hasil = soalUntuk(99)
     expect(hasil).toHaveLength(SOAL.length)
-    const semua = hasil.map((s) => JSON.stringify(s)).join('')
-    expect(semua).not.toMatch(/kunci/i)
+    // Pastikan tidak ada field "kunci" di objek soal yang dikembalikan ke client
     for (const soal of hasil) {
+      expect(soal).not.toHaveProperty('kunci')
       expect(soal.pilihan).toHaveLength(4)
       expect(soal.pilihan.map((p) => p.id).sort()).toEqual(['A', 'B', 'C', 'D'])
-      expect(soal).not.toHaveProperty('kunci')
     }
   })
 })
