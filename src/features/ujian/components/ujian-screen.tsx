@@ -8,6 +8,7 @@ import { useModal } from '@/features/modal/components/modal-provider'
 import { useAntiCurang } from '@/features/ujian/hooks/use-anti-curang'
 import { autosaveKey, readBuffer, removeBuffer, writeBuffer } from '@/features/ujian/autosave-buffer'
 import { OverlayTerkunci } from './overlay-terkunci'
+import { renderPertanyaan } from './render-pertanyaan'
 import '../styles/anti-curang.css'
 import '../../waiting-room/styles/session-invalid.css'
 
@@ -24,6 +25,7 @@ type DataMulai = {
 type Fase = 'memuat' | 'terkunci' | 'mengerjakan' | 'selesai' | 'tidak-berjalan'
 
 const HURUF = ['A', 'B', 'C', 'D', 'E', 'F']
+
 const formatSisa = (ms: number) => {
   const totalDetik = Math.ceil(ms / 1000)
   const menit = Math.floor(totalDetik / 60)
@@ -392,7 +394,7 @@ export function UjianScreen() {
               {ditandai.includes(aktif.id) ? 'Flagged' : 'Flag'}
             </button>
           </header>
-          <p className="ujian-pertanyaan">{aktif.pertanyaan}</p>
+          <div className="ujian-pertanyaan">{renderPertanyaan(aktif.pertanyaan)}</div>
           <ol className="ujian-pilihan">
             {aktif.pilihan.map((pilihan, i) => {
               const huruf = HURUF[i] ?? String(i + 1)
